@@ -1,0 +1,381 @@
+===== AUDIT_LOG =====
++--------+---------+----------------+--------------+-----------+----------------------+-------------------------------------------+-----------+------------------+---------------------+
+| log_id | user_id | action_type    | table_name   | record_id | old_values           | new_values                                | user_role | ip_address       | created_at          |
++--------+---------+----------------+--------------+-----------+----------------------+-------------------------------------------+-----------+------------------+---------------------+
+|      1 |       1 | UPDATE         | ELECTION     |         1 | {"status": "DRAFT"}  | {"status": "ACTIVE"}                      | admin     | NULL             | 2026-04-13 11:50:04 |
+|      2 |       1 | VOTER_APPROVED | REGISTRATION |         1 | NULL                 | {"status": "APPROVED", "election_id": 1}  | admin     | ::1              | 2026-04-13 11:50:04 |
+|      3 |       2 | INSERT         | VOTES        |         1 | NULL                 | {"voter_id": 1, "election_id": 1}         | voter     | NULL             | 2026-04-13 11:50:04 |
+|      4 |       1 | UPDATE         | ELECTION     |         1 | {"status": "ACTIVE"} | {"status": "ENDED"}                       | admin     | NULL             | 2026-04-13 11:50:04 |
+|      5 |       1 | UPDATE         | ELECTION     |         2 | {"status": "DRAFT"}  | {"status": "ACTIVE"}                      | admin     | NULL             | 2026-04-13 11:59:01 |
+|      6 |       1 | VOTER_APPROVED | REGISTRATION |         2 | NULL                 | {"status": "APPROVED", "election_id": 2}  | admin     | ::1              | 2026-04-13 11:59:01 |
+|      7 |       3 | INSERT         | VOTES        |         2 | NULL                 | {"voter_id": 2, "election_id": 2}         | voter     | NULL             | 2026-04-13 11:59:01 |
+|      8 |       1 | UPDATE         | ELECTION     |         2 | {"status": "ACTIVE"} | {"status": "ENDED"}                       | admin     | NULL             | 2026-04-13 11:59:01 |
+|      9 |       1 | UPDATE         | ELECTION     |         3 | {"status": "DRAFT"}  | {"status": "ACTIVE"}                      | admin     | NULL             | 2026-04-13 12:06:37 |
+|     10 |       1 | VOTER_APPROVED | REGISTRATION |         3 | NULL                 | {"status": "APPROVED", "election_id": 3}  | admin     | ::1              | 2026-04-13 12:06:37 |
+|     11 |       4 | INSERT         | VOTES        |         3 | NULL                 | {"voter_id": 3, "election_id": 3}         | voter     | NULL             | 2026-04-13 12:06:37 |
+|     12 |       1 | UPDATE         | ELECTION     |         3 | {"status": "ACTIVE"} | {"status": "ENDED"}                       | admin     | NULL             | 2026-04-13 12:06:37 |
+|     13 |       1 | UPDATE         | ELECTION     |         4 | {"status": "DRAFT"}  | {"status": "ACTIVE"}                      | admin     | NULL             | 2026-04-13 12:09:55 |
+|     14 |       1 | VOTER_APPROVED | REGISTRATION |         4 | NULL                 | {"status": "APPROVED", "election_id": 4}  | admin     | ::1              | 2026-04-13 12:09:55 |
+|     15 |       5 | INSERT         | VOTES        |         4 | NULL                 | {"voter_id": 4, "election_id": 4}         | voter     | NULL             | 2026-04-13 12:09:55 |
+|     16 |       1 | UPDATE         | ELECTION     |         4 | {"status": "ACTIVE"} | {"status": "ENDED"}                       | admin     | NULL             | 2026-04-13 12:09:55 |
+|     17 |       1 | VOTER_APPROVED | REGISTRATION |         5 | NULL                 | {"status": "APPROVED", "election_id": 5}  | admin     | ::1              | 2026-04-13 20:27:56 |
+|     18 |       9 | INSERT         | VOTES        |         5 | NULL                 | {"voter_id": 5, "election_id": 5}         | voter     | NULL             | 2026-04-13 20:28:45 |
+|     19 |       1 | VOTER_APPROVED | REGISTRATION |         6 | NULL                 | {"status": "APPROVED", "election_id": 5}  | admin     | ::1              | 2026-04-13 20:40:22 |
+|     20 |       9 | INSERT         | VOTES        |         6 | NULL                 | {"voter_id": 6, "election_id": 5}         | voter     | NULL             | 2026-04-13 20:40:26 |
+|     21 |       1 | UPDATE         | ELECTION     |         6 | {"status": "DRAFT"}  | {"status": "ACTIVE"}                      | admin     | ::1              | 2026-04-14 23:55:02 |
+|     22 |       1 | VOTER_APPROVED | REGISTRATION |         7 | NULL                 | {"status": "APPROVED", "election_id": 6}  | admin     | ::1              | 2026-04-14 23:55:02 |
+|     23 |      13 | INSERT         | VOTES        |         7 | NULL                 | {"voter_id": 7, "election_id": 6}         | voter     | ::1              | 2026-04-14 23:55:02 |
+|     24 |       1 | UPDATE         | ELECTION     |         6 | {"status": "ACTIVE"} | {"status": "ENDED"}                       | admin     | ::1              | 2026-04-14 23:55:02 |
+|     25 |       1 | UPDATE         | ELECTION     |         7 | {"status": "DRAFT"}  | {"status": "ACTIVE"}                      | admin     | ::1              | 2026-04-14 23:57:41 |
+|     26 |       1 | VOTER_APPROVED | REGISTRATION |         8 | NULL                 | {"status": "APPROVED", "election_id": 7}  | admin     | ::1              | 2026-04-14 23:57:41 |
+|     27 |      15 | INSERT         | VOTES        |         8 | NULL                 | {"voter_id": 8, "election_id": 7}         | voter     | ::1              | 2026-04-14 23:57:41 |
+|     28 |       1 | UPDATE         | ELECTION     |         7 | {"status": "ACTIVE"} | {"status": "ENDED"}                       | admin     | ::1              | 2026-04-14 23:57:41 |
+|     29 |       1 | UPDATE         | ELECTION     |         8 | {"status": "DRAFT"}  | {"status": "ACTIVE"}                      | admin     | ::ffff:127.0.0.1 | 2026-04-15 00:04:10 |
+|     30 |       1 | VOTER_APPROVED | REGISTRATION |         9 | NULL                 | {"status": "APPROVED", "election_id": 8}  | admin     | ::ffff:127.0.0.1 | 2026-04-15 00:04:10 |
+|     31 |       1 | VOTER_APPROVED | REGISTRATION |        10 | NULL                 | {"status": "APPROVED", "election_id": 8}  | admin     | ::ffff:127.0.0.1 | 2026-04-15 00:04:10 |
+|     32 |       1 | VOTER_APPROVED | REGISTRATION |        11 | NULL                 | {"status": "APPROVED", "election_id": 8}  | admin     | ::ffff:127.0.0.1 | 2026-04-15 00:04:10 |
+|     33 |      17 | INSERT         | VOTES        |         9 | NULL                 | {"voter_id": 9, "election_id": 8}         | voter     | ::ffff:127.0.0.1 | 2026-04-15 00:04:10 |
+|     34 |      18 | INSERT         | VOTES        |        10 | NULL                 | {"voter_id": 10, "election_id": 8}        | voter     | ::ffff:127.0.0.1 | 2026-04-15 00:04:10 |
+|     35 |       1 | UPDATE         | ELECTION     |         9 | {"status": "DRAFT"}  | {"status": "ACTIVE"}                      | admin     | ::ffff:127.0.0.1 | 2026-04-15 00:04:10 |
+|     36 |       1 | VOTER_APPROVED | REGISTRATION |         9 | NULL                 | {"status": "APPROVED", "election_id": 9}  | admin     | ::ffff:127.0.0.1 | 2026-04-15 00:04:10 |
+|     37 |      17 | INSERT         | VOTES        |        11 | NULL                 | {"voter_id": 9, "election_id": 9}         | voter     | ::ffff:127.0.0.1 | 2026-04-15 00:04:11 |
+|     38 |       1 | VOTER_APPROVED | REGISTRATION |        10 | NULL                 | {"status": "APPROVED", "election_id": 9}  | admin     | ::ffff:127.0.0.1 | 2026-04-15 00:04:11 |
+|     39 |      18 | INSERT         | VOTES        |        12 | NULL                 | {"voter_id": 10, "election_id": 9}        | voter     | ::ffff:127.0.0.1 | 2026-04-15 00:04:11 |
+|     40 |       1 | VOTER_APPROVED | REGISTRATION |        11 | NULL                 | {"status": "APPROVED", "election_id": 9}  | admin     | ::ffff:127.0.0.1 | 2026-04-15 00:04:11 |
+|     41 |      19 | INSERT         | VOTES        |        13 | NULL                 | {"voter_id": 11, "election_id": 9}        | voter     | ::ffff:127.0.0.1 | 2026-04-15 00:04:11 |
+|     42 |       1 | VOTER_APPROVED | REGISTRATION |        12 | NULL                 | {"status": "APPROVED", "election_id": 9}  | admin     | ::ffff:127.0.0.1 | 2026-04-15 00:04:11 |
+|     43 |      20 | INSERT         | VOTES        |        14 | NULL                 | {"voter_id": 12, "election_id": 9}        | voter     | ::ffff:127.0.0.1 | 2026-04-15 00:04:11 |
+|     44 |       1 | VOTER_APPROVED | REGISTRATION |        13 | NULL                 | {"status": "APPROVED", "election_id": 9}  | admin     | ::ffff:127.0.0.1 | 2026-04-15 00:04:11 |
+|     45 |      21 | INSERT         | VOTES        |        15 | NULL                 | {"voter_id": 13, "election_id": 9}        | voter     | ::ffff:127.0.0.1 | 2026-04-15 00:04:11 |
+|     46 |       1 | UPDATE         | ELECTION     |         9 | {"status": "ACTIVE"} | {"status": "ENDED"}                       | admin     | ::ffff:127.0.0.1 | 2026-04-15 00:04:11 |
+|     47 |       1 | UPDATE         | ELECTION     |        10 | {"status": "DRAFT"}  | {"status": "ACTIVE"}                      | admin     | ::1              | 2026-04-15 00:12:36 |
+|     48 |       1 | VOTER_APPROVED | REGISTRATION |        14 | NULL                 | {"status": "APPROVED", "election_id": 10} | admin     | ::1              | 2026-04-15 00:12:36 |
+|     49 |      22 | INSERT         | VOTES        |        16 | NULL                 | {"voter_id": 14, "election_id": 10}       | voter     | ::1              | 2026-04-15 00:12:36 |
+|     50 |       1 | UPDATE         | ELECTION     |        10 | {"status": "ACTIVE"} | {"status": "ENDED"}                       | admin     | ::1              | 2026-04-15 00:12:36 |
++--------+---------+----------------+--------------+-----------+----------------------+-------------------------------------------+-----------+------------------+---------------------+
+
+===== CANDIDATE =====
++--------------+-------------+-----------------+--------------------------+----------------------------------------------------------------------------------------------------------------------------------------+-----------+
+| candidate_id | election_id | full_name       | party_affiliation        | bio                                                                                                                                    | photo_url |
++--------------+-------------+-----------------+--------------------------+----------------------------------------------------------------------------------------------------------------------------------------+-----------+
+|            1 |           1 | Alice Candidate | Independent              | NULL                                                                                                                                   | NULL      |
+|            2 |           1 | Bob Candidate   | Independent              | NULL                                                                                                                                   | NULL      |
+|            3 |           2 | Alice Candidate | Independent              | NULL                                                                                                                                   | NULL      |
+|            4 |           2 | Bob Candidate   | Independent              | NULL                                                                                                                                   | NULL      |
+|            5 |           3 | Alice Candidate | Independent              | NULL                                                                                                                                   | NULL      |
+|            6 |           3 | Bob Candidate   | Independent              | NULL                                                                                                                                   | NULL      |
+|            7 |           4 | Alice Candidate | Independent              | NULL                                                                                                                                   | NULL      |
+|            8 |           4 | Bob Candidate   | Independent              | NULL                                                                                                                                   | NULL      |
+|            9 |           5 | Karthik         | Campus Forward           | Focuses on modernizing labs, extending library hours, and improving internship readiness programs for all departments.                 | NULL      |
+|           10 |           5 | Nithya          | Student Voice            | Plans to strengthen student grievance redressal, increase mentorship circles, and organize inclusive cultural and technical festivals. | NULL      |
+|           11 |           5 | Surya           | Green Campus             | Advocates eco-friendly campus policies including waste segregation, solar study zones, and water-saving awareness drives.              | NULL      |
+|           12 |           5 | Meena           | Academic First           | Prioritizes academic support with peer tutoring cells, exam preparation workshops, and transparent internal assessment feedback.       | NULL      |
+|           13 |           5 | Vignesh         | Unity Alliance           | Promotes inter-club collaboration, sports accessibility, and better communication between administration and student communities.      | NULL      |
+|           14 |           5 | Rithvik         | CSE IEE club             | For CSE student ,by CSE student ,for CSE student                                                                                       | NULL      |
+|           15 |           6 | Alice Candidate | Independent              | NULL                                                                                                                                   | NULL      |
+|           16 |           6 | Bob Candidate   | Independent              | NULL                                                                                                                                   | NULL      |
+|           17 |           7 | Alice Candidate | Independent              | NULL                                                                                                                                   | NULL      |
+|           18 |           7 | Bob Candidate   | Independent              | NULL                                                                                                                                   | NULL      |
+|           19 |           8 | Aarav Sharma    | Unity Panel              | Contestant for Student President, CSE 3rd Year.                                                                                        | NULL      |
+|           20 |           8 | Meera Nair      | Progress Collective      | Contestant for Student President, ECE 3rd Year.                                                                                        | NULL      |
+|           21 |           8 | Rohan Das       | Campus Voice             | Contestant for General Secretary, Mechanical 2nd Year.                                                                                 | NULL      |
+|           22 |           9 | Kavya Menon     | Academic Reform Front    | Contestant for Library Committee Chair, IT 4th Year.                                                                                   | NULL      |
+|           23 |           9 | Ishaan Verma    | Student Service Alliance | Contestant for Library Committee Chair, Civil 4th Year.                                                                                | NULL      |
+|           24 |           9 | Pooja Singh     | Independent              | Contestant for Library Committee Chair, BBA 3rd Year.                                                                                  | NULL      |
+|           25 |          10 | Alice Candidate | Independent              | NULL                                                                                                                                   | NULL      |
+|           26 |          10 | Bob Candidate   | Independent              | NULL                                                                                                                                   | NULL      |
++--------------+-------------+-----------------+--------------------------+----------------------------------------------------------------------------------------------------------------------------------------+-----------+
+
+===== CANDIDATE_MEDIA =====
+
+===== ELECTION =====
++-------------+--------------------------------------------------------+----------------------------------------------------------------------------------------------------+---------------------+---------------------+--------+------------+---------------------+
+| election_id | title                                                  | description                                                                                        | start_date          | end_date            | status | created_by | created_at          |
++-------------+--------------------------------------------------------+----------------------------------------------------------------------------------------------------+---------------------+---------------------+--------+------------+---------------------+
+|           1 | Election_1776061202801                                 | E2E validation run                                                                                 | 2026-04-13 06:21:04 | 2026-04-14 06:20:04 | ENDED  |          1 | 2026-04-13 11:50:04 |
+|           2 | Election_1776061740169                                 | E2E validation run                                                                                 | 2026-04-13 06:30:01 | 2026-04-14 06:29:01 | ENDED  |          1 | 2026-04-13 11:59:01 |
+|           3 | Election_1776062195932                                 | E2E validation run                                                                                 | 2026-04-13 06:37:37 | 2026-04-14 06:36:37 | ENDED  |          1 | 2026-04-13 12:06:37 |
+|           4 | Election_1776062394373                                 | E2E validation run                                                                                 | 2026-04-13 06:40:55 | 2026-04-14 06:39:55 | ENDED  |          1 | 2026-04-13 12:09:55 |
+|           5 | College Council Election 2026                          | Campus-wide election demo for student council leadership and club representation.                  | 2026-04-15 09:00:00 | 2026-04-20 17:00:00 | ACTIVE |          1 | 2026-04-13 20:14:16 |
+|           6 | Election_1776191101914                                 | E2E validation run                                                                                 | 2026-04-14 18:26:02 | 2026-04-15 18:25:02 | ENDED  |          1 | 2026-04-14 23:55:02 |
+|           7 | Election_1776191260502                                 | E2E validation run                                                                                 | 2026-04-14 18:28:41 | 2026-04-15 18:27:41 | ENDED  |          1 | 2026-04-14 23:57:41 |
+|           8 | College Student Council Election 2026 (Live Demo)      | Live voting demo for Student Council positions (President, General Secretary, Cultural Secretary). | 2026-04-14 16:34:10 | 2026-04-17 18:34:10 | ACTIVE |          1 | 2026-04-15 00:04:10 |
+|           9 | College Library Committee Election 2026 (Results Demo) | Closed election dataset for result visualization and auditor verification demo.                    | 2026-04-12 18:34:10 | 2026-04-14 16:34:10 | ENDED  |          1 | 2026-04-15 00:04:10 |
+|          10 | Election_1776192155220                                 | E2E validation run                                                                                 | 2026-04-14 18:43:36 | 2026-04-15 18:42:36 | ENDED  |          1 | 2026-04-15 00:12:36 |
++-------------+--------------------------------------------------------+----------------------------------------------------------------------------------------------------+---------------------+---------------------+--------+------------+---------------------+
+
+===== ELECTION_RESULT =====
++-----------+-------------+--------------+------------+------------+---------------------+
+| result_id | election_id | candidate_id | vote_count | percentage | updated_at          |
++-----------+-------------+--------------+------------+------------+---------------------+
+|         1 |           1 |            1 |          1 |     100.00 | 2026-04-13 11:50:04 |
+|         2 |           1 |            2 |          0 |       0.00 | 2026-04-13 11:50:04 |
+|         3 |           2 |            3 |          1 |     100.00 | 2026-04-13 11:59:01 |
+|         4 |           2 |            4 |          0 |       0.00 | 2026-04-13 11:59:01 |
+|         5 |           3 |            5 |          1 |     100.00 | 2026-04-13 12:06:37 |
+|         6 |           3 |            6 |          0 |       0.00 | 2026-04-13 12:06:37 |
+|         7 |           4 |            7 |          1 |     100.00 | 2026-04-13 12:09:55 |
+|         8 |           4 |            8 |          0 |       0.00 | 2026-04-13 12:09:55 |
+|         9 |           6 |           15 |          1 |     100.00 | 2026-04-14 23:55:02 |
+|        10 |           6 |           16 |          0 |       0.00 | 2026-04-14 23:55:02 |
+|        11 |           7 |           17 |          1 |     100.00 | 2026-04-14 23:57:41 |
+|        12 |           7 |           18 |          0 |       0.00 | 2026-04-14 23:57:41 |
+|        13 |           9 |           22 |          3 |      60.00 | 2026-04-15 00:04:11 |
+|        14 |           9 |           23 |          1 |      20.00 | 2026-04-15 00:04:11 |
+|        15 |           9 |           24 |          1 |      20.00 | 2026-04-15 00:04:11 |
+|        16 |          10 |           25 |          1 |     100.00 | 2026-04-15 00:12:36 |
+|        17 |          10 |           26 |          0 |       0.00 | 2026-04-15 00:12:36 |
++-----------+-------------+--------------+------------+------------+---------------------+
+
+===== NOTIFICATION =====
+
+===== REGISTRATION =====
++-----------------+----------+-------------+----------+---------------------+
+| registration_id | voter_id | election_id | status   | registered_at       |
++-----------------+----------+-------------+----------+---------------------+
+|               1 |        1 |           1 | APPROVED | 2026-04-13 11:50:04 |
+|               2 |        2 |           2 | APPROVED | 2026-04-13 11:59:01 |
+|               3 |        3 |           3 | APPROVED | 2026-04-13 12:06:37 |
+|               4 |        4 |           4 | APPROVED | 2026-04-13 12:09:55 |
+|               5 |        5 |           5 | APPROVED | 2026-04-13 20:26:06 |
+|               6 |        6 |           5 | APPROVED | 2026-04-13 20:39:43 |
+|               7 |        7 |           6 | APPROVED | 2026-04-14 23:55:02 |
+|               8 |        8 |           7 | APPROVED | 2026-04-14 23:57:41 |
+|               9 |        9 |           8 | APPROVED | 2026-04-15 00:04:10 |
+|              10 |       10 |           8 | APPROVED | 2026-04-15 00:04:10 |
+|              11 |       11 |           8 | APPROVED | 2026-04-15 00:04:10 |
+|              12 |       12 |           8 | PENDING  | 2026-04-15 00:04:10 |
+|              13 |        9 |           9 | APPROVED | 2026-04-15 00:04:10 |
+|              14 |       10 |           9 | APPROVED | 2026-04-15 00:04:11 |
+|              15 |       11 |           9 | APPROVED | 2026-04-15 00:04:11 |
+|              16 |       12 |           9 | APPROVED | 2026-04-15 00:04:11 |
+|              17 |       13 |           9 | APPROVED | 2026-04-15 00:04:11 |
+|              18 |       14 |          10 | APPROVED | 2026-04-15 00:12:36 |
+|              19 |       15 |           5 | PENDING  | 2026-04-15 11:32:24 |
++-----------------+----------+-------------+----------+---------------------+
+
+===== SESSION =====
++------------+---------+------------------------------------------------------------------+------------------+---------------------+---------------------+
+| session_id | user_id | token                                                            | ip_address       | expires_at          | created_at          |
++------------+---------+------------------------------------------------------------------+------------------+---------------------+---------------------+
+|          1 |       1 | d63e8fd11332d47f1f246244fb6d2fae92e89fb72d3da240f76ccfc84e9dd040 | ::1              | 2026-04-14 11:50:03 | 2026-04-13 11:50:03 |
+|          2 |       2 | 5b8050b34ab6d510207c703e100da2b65d545c7e12d770c7947b06c731794c2a | ::1              | 2026-04-14 11:50:04 | 2026-04-13 11:50:04 |
+|          3 |       1 | b43f6e622bcf63915ba8b3eb09f93357c1d062b1807fd9ea266de0bc6fe376d9 | ::1              | 2026-04-14 11:59:01 | 2026-04-13 11:59:00 |
+|          4 |       3 | 924bf170208ea40269444ca77349452009c96f7cc58bc8977613651441040fa2 | ::1              | 2026-04-14 11:59:02 | 2026-04-13 11:59:01 |
+|          5 |       1 | d2189d91e6a538eec98e410f6cc7464725fad5e50b17ba44b16a96f27595b663 | ::1              | 2026-04-14 12:06:36 | 2026-04-13 12:06:36 |
+|          6 |       4 | 4f59f61cb50bfb715e78aa91b8259483b191b8965677f36f3e9549e170863443 | ::1              | 2026-04-14 12:06:37 | 2026-04-13 12:06:37 |
+|          7 |       1 | 47cae6e60d61bd221d7bb353de9efe02fd3bbdd327f9686939c10af0981b7629 | ::1              | 2026-04-14 12:09:55 | 2026-04-13 12:09:54 |
+|          8 |       5 | b74a43b1ebf01b2e3224296cae8b5903f4ba8baf86037140b5f10ec6a68f9b14 | ::1              | 2026-04-14 12:09:56 | 2026-04-13 12:09:55 |
+|          9 |       9 | 7b2a3a05324bc72400a64e4c4f0c33917a952878f7bcb3be5af0143730c9c95a | ::1              | 2026-04-14 19:13:24 | 2026-04-13 19:13:23 |
+|         12 |       9 | 85f5cc696a924d17f0426947262c9dad7dd54cf56e28c4d1162e7e7192c475bc | ::1              | 2026-04-14 19:19:25 | 2026-04-13 19:19:24 |
+|         15 |       9 | fa3dbc5bdc268ef49e8b53df8b2d59c2ee92d3eca69ba590feb16aae719b01b7 | ::1              | 2026-04-14 19:35:14 | 2026-04-13 19:35:13 |
+|         16 |       9 | b0ea0015d21689be3b9d5d54c6baaef282de11053cccd8f3840e7e84b00010d4 | ::1              | 2026-04-14 19:35:24 | 2026-04-13 19:35:24 |
+|         17 |       9 | 5e9e07859ca8a350862e136a5fc13b10f9cf3cb034e27026e06d270320918b38 | ::1              | 2026-04-14 19:35:38 | 2026-04-13 19:35:38 |
+|         18 |       9 | 5755516cc23e0fc809a013006c02d1d74a081a6f123993650ac47aa6d781b6d7 | ::1              | 2026-04-14 19:38:51 | 2026-04-13 19:38:51 |
+|         19 |       9 | 1a4e398007ef23880f8b032cfad9c4d68dc504ae99eb48149d47ce3727be106f | ::1              | 2026-04-14 19:38:59 | 2026-04-13 19:38:59 |
+|         20 |       9 | 351a65817b79f09a97d13b25d73fe1c243fcbc1c2530f42420dda132a85693bb | ::1              | 2026-04-14 19:39:07 | 2026-04-13 19:39:06 |
+|         21 |       9 | be9e25d84eaffc8b48782380f3a376e817a9cdd0db5b95cf323045ba8cbe978f | ::1              | 2026-04-14 19:39:08 | 2026-04-13 19:39:08 |
+|         22 |       9 | 1b9da4e8481dc38740a9b100a258b01ca653e631cb4345f2ca293e7b997fbf72 | ::1              | 2026-04-14 19:39:12 | 2026-04-13 19:39:11 |
+|         23 |       9 | cd03398b51f8c281b193ba70d71bbfe4df1e320a1d5318f379337671e9bb97be | ::1              | 2026-04-14 19:39:13 | 2026-04-13 19:39:12 |
+|         24 |       9 | d34f75322ba673770c901a9ea41d817a6e7f7400f2c153dcc7d0afe27fe0ec46 | ::1              | 2026-04-14 19:39:17 | 2026-04-13 19:39:17 |
+|         25 |       9 | d30e172bd038d694a32bbd3857b5bf5f80970cc5c4fd9220bfd2af4a2384a5be | ::1              | 2026-04-14 19:39:30 | 2026-04-13 19:39:30 |
+|         26 |       9 | 6f840486113e10e40fc49c107f01c027def280ac8c5cc6e61fc28c8407f9e140 | ::1              | 2026-04-14 19:44:53 | 2026-04-13 19:44:52 |
+|         27 |       1 | 1d64ccb5f7ee95c4e4442b0dcb33d3ad04b99815ab12b5ddb2ee6f8437bb9750 | ::1              | 2026-04-14 19:47:54 | 2026-04-13 19:47:54 |
+|         28 |      12 | 027a2b4a7d457cdb418594538788d928d124de5964094631c06bfa0ca42ba727 | ::1              | 2026-04-14 19:47:55 | 2026-04-13 19:47:54 |
+|         29 |       1 | fb99eb8c59c6bb3a2e045cf46ddd4dd81bee3116b11d9d4b1ab1a145cc14cf42 | ::1              | 2026-04-14 19:49:11 | 2026-04-13 19:49:10 |
+|         30 |      12 | c1a431201d46cbcc60f0a571f0c17dc6c1123a0504f3181759695e13be98b4af | ::1              | 2026-04-14 19:49:50 | 2026-04-13 19:49:49 |
+|         31 |       9 | 6741a949b0bc9c047268b56dd18c8dbb5b914763058f7c5e68bb7dfc3026dbe4 | ::1              | 2026-04-14 19:50:20 | 2026-04-13 19:50:20 |
+|         32 |      12 | b45b10e3cfa653b0ee4c8daafee8b07b7ed64754b8a4190afb27940f563f9e10 | ::1              | 2026-04-14 20:08:05 | 2026-04-13 20:08:05 |
+|         33 |       9 | d31334b03533e6cd7e58ea97d35f3b027bdc44fd837b9211ff5a1a1494884cc2 | ::1              | 2026-04-14 20:14:47 | 2026-04-13 20:14:46 |
+|         34 |       1 | b05bfbb13b8897690922ed52622a4bcaa3ef876db0f9f4ad0fcf1493318933f6 | ::1              | 2026-04-14 20:15:26 | 2026-04-13 20:15:25 |
+|         35 |      12 | 98bbf3df6d5612ded38bc6cbde75b908c888bb89f37fbf0dccda584610e105ab | ::1              | 2026-04-14 20:16:42 | 2026-04-13 20:16:42 |
+|         36 |      12 | e460468892bb151de9a435b2e77e87e4f095ca6f12eedbfc2ea40084d270c02c | ::1              | 2026-04-14 20:26:26 | 2026-04-13 20:26:25 |
+|         37 |      12 | 4e3e7ef66bd6c38d6b11f0048d3a613cab4a5adca932c5d29712b66b63e51b49 | ::1              | 2026-04-14 20:26:40 | 2026-04-13 20:26:39 |
+|         38 |       1 | bea581b8840e6171b28cb0bf558ef8af18a5b4bc7e520fd00cb54b247e591202 | ::1              | 2026-04-14 20:26:44 | 2026-04-13 20:26:44 |
+|         39 |      12 | 91683de754e98954ad77205d7049e51493564eac076d3b5e1b8e5561ec18ed75 | ::1              | 2026-04-14 20:30:38 | 2026-04-13 20:30:37 |
+|         40 |       1 | fe9f664a18606a296cd929046035be347ac55730bd0faa0fa8fcbd24983719e0 | ::1              | 2026-04-14 20:35:47 | 2026-04-13 20:35:47 |
+|         41 |       1 | 1499076181ed1aea0e32d8dbef9086f060dd7dc8de7469fc12af3f6c2b24e7ac | ::1              | 2026-04-14 20:37:55 | 2026-04-13 20:37:54 |
+|         43 |       9 | c0df2b357f6cd510567fc66dd7ffd07a396633a7fa82d9e7f499fa73029635b7 | ::1              | 2026-04-14 20:39:06 | 2026-04-13 20:39:05 |
+|         44 |      12 | bbdff7d2c39a055a2d8e3962df1964cad9a2919effd71c820acfedda34d7d6ab | ::1              | 2026-04-14 20:40:51 | 2026-04-13 20:40:50 |
+|         45 |       1 | dc3d6a67f4d45f557fd8e723467d3b833faf9af046821c41c45a86d5bc44d1d5 | ::1              | 2026-04-14 20:41:48 | 2026-04-13 20:41:48 |
+|         46 |       1 | 5532da68ddfd54668530f27017d9af7520c8f83a58586e46e445e1640ce48921 | ::1              | 2026-04-14 20:43:34 | 2026-04-13 20:43:34 |
+|         47 |      12 | 3fda10eb6dda81dd83ed824c4eb715f47debe3f4d88fb0e1d5dc43fd5f7a9437 | ::1              | 2026-04-14 20:43:35 | 2026-04-13 20:43:34 |
+|         48 |       1 | 2649106c2071c3a7c36d05909ccd8b73392545578112cdb25feaa2406ac7c6a9 | ::1              | 2026-04-14 20:45:28 | 2026-04-13 20:45:27 |
+|         49 |      12 | 53e741286cd2bd8842af7655b09723f321ad39b40af3ff3350c54d7b2b372f07 | ::1              | 2026-04-14 20:45:28 | 2026-04-13 20:45:28 |
+|         50 |      12 | 9770b1da6ac8ad41122b7ad916ff76895e31f48135844c63287486497e94be7d | ::1              | 2026-04-14 20:50:30 | 2026-04-13 20:50:30 |
+|         51 |       1 | 2c9f39f50684f1698c1f1db47603c6e6f312a97e8fa5bc607de8eb6d71607544 | ::ffff:127.0.0.1 | 2026-04-15 23:54:24 | 2026-04-14 23:54:23 |
+|         52 |       1 | 266eb460610916b72210589d9e1499e02869b79e9265347f0ce024d07a18825b | ::ffff:127.0.0.1 | 2026-04-15 23:55:02 | 2026-04-14 23:55:01 |
+|         53 |       1 | 70e8b0993e1e1edac4c770606cdbe5dd00437968693e529b110b10c8dfb97430 | ::1              | 2026-04-15 23:55:02 | 2026-04-14 23:55:02 |
+|         54 |      13 | d5f0abc194d49d040751d888ea5bdccc99077d3332544cfe0e1443b49b7240f5 | ::1              | 2026-04-15 23:55:03 | 2026-04-14 23:55:02 |
+|         55 |       1 | 3b114edc7a06b8dce53d2ff322c5587b84f740be5dffddf528007da3995b03a4 | ::ffff:127.0.0.1 | 2026-04-15 23:55:32 | 2026-04-14 23:55:31 |
+|         56 |      14 | 8ca6b0d9080171289c66a5e0237c384d6303e9e7153db5c49860ce9a0192efa1 | ::ffff:127.0.0.1 | 2026-04-15 23:55:32 | 2026-04-14 23:55:32 |
+|         57 |       1 | 9e0f4935f538b84444eea9130b8263a9a536c109e717609ff8f9619cfc2057cd | ::ffff:127.0.0.1 | 2026-04-15 23:55:43 | 2026-04-14 23:55:42 |
+|         58 |       1 | 499e1b491e5b710e4a4306ed410e3da97377fbe2b10195ece1491d012860736a | ::1              | 2026-04-15 23:57:41 | 2026-04-14 23:57:40 |
+|         59 |      15 | b93420cce64220549c28290f90574d5590adb59de2d9948d23d737548ffa0ce4 | ::1              | 2026-04-15 23:57:41 | 2026-04-14 23:57:41 |
+|         60 |       1 | 3c557e27a916fa9919ff8db5a7d6d2115cd0d82f45ca18732857e77655f2ebdc | ::ffff:127.0.0.1 | 2026-04-15 23:57:42 | 2026-04-14 23:57:41 |
+|         61 |       1 | b3878b1828be6341cc2603befce94a2c2f518b4ecaf33f0d89b51403cb4d810f | ::ffff:127.0.0.1 | 2026-04-15 23:57:54 | 2026-04-14 23:57:53 |
+|         62 |       1 | 02c16498dac61b1b36f17bec82cee8370e8f0b29f821327cef6858bb5ff0eab7 | ::ffff:127.0.0.1 | 2026-04-16 00:04:08 | 2026-04-15 00:04:08 |
+|         63 |      16 | 6d5ccb1306fa180b78a677fa76394928bdafda78b803403b0e0873d7fbed541a | ::ffff:127.0.0.1 | 2026-04-16 00:04:09 | 2026-04-15 00:04:08 |
+|         64 |      17 | 7beb0693ae94785e89f6efd6fe475a5199ec8a9dfe1e22bfa21c9401ae9439e4 | ::ffff:127.0.0.1 | 2026-04-16 00:04:10 | 2026-04-15 00:04:09 |
+|         65 |      18 | 50ab37af35984df49c627506d048b7bb54b8be23d2c23c0d99e90d0afedbf9fd | ::ffff:127.0.0.1 | 2026-04-16 00:04:10 | 2026-04-15 00:04:10 |
+|         66 |      19 | b19e290b270c2fe71864449d1aeb393a012664c804972d03868401f03e55a5aa | ::ffff:127.0.0.1 | 2026-04-16 00:04:10 | 2026-04-15 00:04:10 |
+|         67 |      20 | 374806f443ecb2216365d4ab41288e1f6837bebd00e120cfacba1d89fbdce0fb | ::ffff:127.0.0.1 | 2026-04-16 00:04:11 | 2026-04-15 00:04:10 |
+|         68 |      21 | ba33f4f7be7f3e6836ea468e0a31aa04d92b0675bfd2d76c575462978adca9f0 | ::ffff:127.0.0.1 | 2026-04-16 00:04:11 | 2026-04-15 00:04:10 |
+|         69 |       1 | 6dad610bbf3096bb427b6d590ceee5a0b67c7f9b2a7249ce5451e9ad26a23f80 | ::ffff:127.0.0.1 | 2026-04-16 00:04:11 | 2026-04-15 00:04:11 |
+|         70 |       9 | 4f3700f7d0a9e71f1290d796d9b6ab6be57faa9172cee1276ab418d3303fcd7f | ::1              | 2026-04-16 00:08:40 | 2026-04-15 00:08:39 |
+|         71 |       1 | cb7c40f1d74a8be0d8f8ca4f289c1d4fe6785a6ebc13bbe2d21818bb09a766eb | ::1              | 2026-04-16 00:12:36 | 2026-04-15 00:12:35 |
+|         72 |      22 | caf4c08240bec24c63f645dc8591ec7b07c39c5bab399bf3423d2c201d5b2d22 | ::1              | 2026-04-16 00:12:36 | 2026-04-15 00:12:36 |
+|         73 |       9 | e1aecc575eaa01b121652cc74775a3f6828aacc21f004478dc3e6d2de5d75a2b | ::1              | 2026-04-16 10:50:22 | 2026-04-15 10:50:22 |
+|         74 |       1 | 1129a75dd8431b9459af454375ca22760cba1ce62229b4fad8b543ccea0dbb5b | ::1              | 2026-04-16 10:51:13 | 2026-04-15 10:51:12 |
+|         76 |       9 | 5db01867435740cda9e413b8bccd21dbb8f62ce90c9e7ed31276c060bf12e6f0 | ::1              | 2026-04-16 11:32:10 | 2026-04-15 11:32:09 |
++------------+---------+------------------------------------------------------------------+------------------+---------------------+---------------------+
+
+===== sessions =====
++------------+---------+------------------------------------------------------------------+------------------+---------------------+---------------------+
+| session_id | user_id | token                                                            | ip_address       | expires_at          | created_at          |
++------------+---------+------------------------------------------------------------------+------------------+---------------------+---------------------+
+|          1 |       1 | d63e8fd11332d47f1f246244fb6d2fae92e89fb72d3da240f76ccfc84e9dd040 | ::1              | 2026-04-14 11:50:03 | 2026-04-13 11:50:03 |
+|          2 |       2 | 5b8050b34ab6d510207c703e100da2b65d545c7e12d770c7947b06c731794c2a | ::1              | 2026-04-14 11:50:04 | 2026-04-13 11:50:04 |
+|          3 |       1 | b43f6e622bcf63915ba8b3eb09f93357c1d062b1807fd9ea266de0bc6fe376d9 | ::1              | 2026-04-14 11:59:01 | 2026-04-13 11:59:00 |
+|          4 |       3 | 924bf170208ea40269444ca77349452009c96f7cc58bc8977613651441040fa2 | ::1              | 2026-04-14 11:59:02 | 2026-04-13 11:59:01 |
+|          5 |       1 | d2189d91e6a538eec98e410f6cc7464725fad5e50b17ba44b16a96f27595b663 | ::1              | 2026-04-14 12:06:36 | 2026-04-13 12:06:36 |
+|          6 |       4 | 4f59f61cb50bfb715e78aa91b8259483b191b8965677f36f3e9549e170863443 | ::1              | 2026-04-14 12:06:37 | 2026-04-13 12:06:37 |
+|          7 |       1 | 47cae6e60d61bd221d7bb353de9efe02fd3bbdd327f9686939c10af0981b7629 | ::1              | 2026-04-14 12:09:55 | 2026-04-13 12:09:54 |
+|          8 |       5 | b74a43b1ebf01b2e3224296cae8b5903f4ba8baf86037140b5f10ec6a68f9b14 | ::1              | 2026-04-14 12:09:56 | 2026-04-13 12:09:55 |
+|          9 |       9 | 7b2a3a05324bc72400a64e4c4f0c33917a952878f7bcb3be5af0143730c9c95a | ::1              | 2026-04-14 19:13:24 | 2026-04-13 19:13:23 |
+|         12 |       9 | 85f5cc696a924d17f0426947262c9dad7dd54cf56e28c4d1162e7e7192c475bc | ::1              | 2026-04-14 19:19:25 | 2026-04-13 19:19:24 |
+|         15 |       9 | fa3dbc5bdc268ef49e8b53df8b2d59c2ee92d3eca69ba590feb16aae719b01b7 | ::1              | 2026-04-14 19:35:14 | 2026-04-13 19:35:13 |
+|         16 |       9 | b0ea0015d21689be3b9d5d54c6baaef282de11053cccd8f3840e7e84b00010d4 | ::1              | 2026-04-14 19:35:24 | 2026-04-13 19:35:24 |
+|         17 |       9 | 5e9e07859ca8a350862e136a5fc13b10f9cf3cb034e27026e06d270320918b38 | ::1              | 2026-04-14 19:35:38 | 2026-04-13 19:35:38 |
+|         18 |       9 | 5755516cc23e0fc809a013006c02d1d74a081a6f123993650ac47aa6d781b6d7 | ::1              | 2026-04-14 19:38:51 | 2026-04-13 19:38:51 |
+|         19 |       9 | 1a4e398007ef23880f8b032cfad9c4d68dc504ae99eb48149d47ce3727be106f | ::1              | 2026-04-14 19:38:59 | 2026-04-13 19:38:59 |
+|         20 |       9 | 351a65817b79f09a97d13b25d73fe1c243fcbc1c2530f42420dda132a85693bb | ::1              | 2026-04-14 19:39:07 | 2026-04-13 19:39:06 |
+|         21 |       9 | be9e25d84eaffc8b48782380f3a376e817a9cdd0db5b95cf323045ba8cbe978f | ::1              | 2026-04-14 19:39:08 | 2026-04-13 19:39:08 |
+|         22 |       9 | 1b9da4e8481dc38740a9b100a258b01ca653e631cb4345f2ca293e7b997fbf72 | ::1              | 2026-04-14 19:39:12 | 2026-04-13 19:39:11 |
+|         23 |       9 | cd03398b51f8c281b193ba70d71bbfe4df1e320a1d5318f379337671e9bb97be | ::1              | 2026-04-14 19:39:13 | 2026-04-13 19:39:12 |
+|         24 |       9 | d34f75322ba673770c901a9ea41d817a6e7f7400f2c153dcc7d0afe27fe0ec46 | ::1              | 2026-04-14 19:39:17 | 2026-04-13 19:39:17 |
+|         25 |       9 | d30e172bd038d694a32bbd3857b5bf5f80970cc5c4fd9220bfd2af4a2384a5be | ::1              | 2026-04-14 19:39:30 | 2026-04-13 19:39:30 |
+|         26 |       9 | 6f840486113e10e40fc49c107f01c027def280ac8c5cc6e61fc28c8407f9e140 | ::1              | 2026-04-14 19:44:53 | 2026-04-13 19:44:52 |
+|         27 |       1 | 1d64ccb5f7ee95c4e4442b0dcb33d3ad04b99815ab12b5ddb2ee6f8437bb9750 | ::1              | 2026-04-14 19:47:54 | 2026-04-13 19:47:54 |
+|         28 |      12 | 027a2b4a7d457cdb418594538788d928d124de5964094631c06bfa0ca42ba727 | ::1              | 2026-04-14 19:47:55 | 2026-04-13 19:47:54 |
+|         29 |       1 | fb99eb8c59c6bb3a2e045cf46ddd4dd81bee3116b11d9d4b1ab1a145cc14cf42 | ::1              | 2026-04-14 19:49:11 | 2026-04-13 19:49:10 |
+|         30 |      12 | c1a431201d46cbcc60f0a571f0c17dc6c1123a0504f3181759695e13be98b4af | ::1              | 2026-04-14 19:49:50 | 2026-04-13 19:49:49 |
+|         31 |       9 | 6741a949b0bc9c047268b56dd18c8dbb5b914763058f7c5e68bb7dfc3026dbe4 | ::1              | 2026-04-14 19:50:20 | 2026-04-13 19:50:20 |
+|         32 |      12 | b45b10e3cfa653b0ee4c8daafee8b07b7ed64754b8a4190afb27940f563f9e10 | ::1              | 2026-04-14 20:08:05 | 2026-04-13 20:08:05 |
+|         33 |       9 | d31334b03533e6cd7e58ea97d35f3b027bdc44fd837b9211ff5a1a1494884cc2 | ::1              | 2026-04-14 20:14:47 | 2026-04-13 20:14:46 |
+|         34 |       1 | b05bfbb13b8897690922ed52622a4bcaa3ef876db0f9f4ad0fcf1493318933f6 | ::1              | 2026-04-14 20:15:26 | 2026-04-13 20:15:25 |
+|         35 |      12 | 98bbf3df6d5612ded38bc6cbde75b908c888bb89f37fbf0dccda584610e105ab | ::1              | 2026-04-14 20:16:42 | 2026-04-13 20:16:42 |
+|         36 |      12 | e460468892bb151de9a435b2e77e87e4f095ca6f12eedbfc2ea40084d270c02c | ::1              | 2026-04-14 20:26:26 | 2026-04-13 20:26:25 |
+|         37 |      12 | 4e3e7ef66bd6c38d6b11f0048d3a613cab4a5adca932c5d29712b66b63e51b49 | ::1              | 2026-04-14 20:26:40 | 2026-04-13 20:26:39 |
+|         38 |       1 | bea581b8840e6171b28cb0bf558ef8af18a5b4bc7e520fd00cb54b247e591202 | ::1              | 2026-04-14 20:26:44 | 2026-04-13 20:26:44 |
+|         39 |      12 | 91683de754e98954ad77205d7049e51493564eac076d3b5e1b8e5561ec18ed75 | ::1              | 2026-04-14 20:30:38 | 2026-04-13 20:30:37 |
+|         40 |       1 | fe9f664a18606a296cd929046035be347ac55730bd0faa0fa8fcbd24983719e0 | ::1              | 2026-04-14 20:35:47 | 2026-04-13 20:35:47 |
+|         41 |       1 | 1499076181ed1aea0e32d8dbef9086f060dd7dc8de7469fc12af3f6c2b24e7ac | ::1              | 2026-04-14 20:37:55 | 2026-04-13 20:37:54 |
+|         43 |       9 | c0df2b357f6cd510567fc66dd7ffd07a396633a7fa82d9e7f499fa73029635b7 | ::1              | 2026-04-14 20:39:06 | 2026-04-13 20:39:05 |
+|         44 |      12 | bbdff7d2c39a055a2d8e3962df1964cad9a2919effd71c820acfedda34d7d6ab | ::1              | 2026-04-14 20:40:51 | 2026-04-13 20:40:50 |
+|         45 |       1 | dc3d6a67f4d45f557fd8e723467d3b833faf9af046821c41c45a86d5bc44d1d5 | ::1              | 2026-04-14 20:41:48 | 2026-04-13 20:41:48 |
+|         46 |       1 | 5532da68ddfd54668530f27017d9af7520c8f83a58586e46e445e1640ce48921 | ::1              | 2026-04-14 20:43:34 | 2026-04-13 20:43:34 |
+|         47 |      12 | 3fda10eb6dda81dd83ed824c4eb715f47debe3f4d88fb0e1d5dc43fd5f7a9437 | ::1              | 2026-04-14 20:43:35 | 2026-04-13 20:43:34 |
+|         48 |       1 | 2649106c2071c3a7c36d05909ccd8b73392545578112cdb25feaa2406ac7c6a9 | ::1              | 2026-04-14 20:45:28 | 2026-04-13 20:45:27 |
+|         49 |      12 | 53e741286cd2bd8842af7655b09723f321ad39b40af3ff3350c54d7b2b372f07 | ::1              | 2026-04-14 20:45:28 | 2026-04-13 20:45:28 |
+|         50 |      12 | 9770b1da6ac8ad41122b7ad916ff76895e31f48135844c63287486497e94be7d | ::1              | 2026-04-14 20:50:30 | 2026-04-13 20:50:30 |
+|         51 |       1 | 2c9f39f50684f1698c1f1db47603c6e6f312a97e8fa5bc607de8eb6d71607544 | ::ffff:127.0.0.1 | 2026-04-15 23:54:24 | 2026-04-14 23:54:23 |
+|         52 |       1 | 266eb460610916b72210589d9e1499e02869b79e9265347f0ce024d07a18825b | ::ffff:127.0.0.1 | 2026-04-15 23:55:02 | 2026-04-14 23:55:01 |
+|         53 |       1 | 70e8b0993e1e1edac4c770606cdbe5dd00437968693e529b110b10c8dfb97430 | ::1              | 2026-04-15 23:55:02 | 2026-04-14 23:55:02 |
+|         54 |      13 | d5f0abc194d49d040751d888ea5bdccc99077d3332544cfe0e1443b49b7240f5 | ::1              | 2026-04-15 23:55:03 | 2026-04-14 23:55:02 |
+|         55 |       1 | 3b114edc7a06b8dce53d2ff322c5587b84f740be5dffddf528007da3995b03a4 | ::ffff:127.0.0.1 | 2026-04-15 23:55:32 | 2026-04-14 23:55:31 |
+|         56 |      14 | 8ca6b0d9080171289c66a5e0237c384d6303e9e7153db5c49860ce9a0192efa1 | ::ffff:127.0.0.1 | 2026-04-15 23:55:32 | 2026-04-14 23:55:32 |
+|         57 |       1 | 9e0f4935f538b84444eea9130b8263a9a536c109e717609ff8f9619cfc2057cd | ::ffff:127.0.0.1 | 2026-04-15 23:55:43 | 2026-04-14 23:55:42 |
+|         58 |       1 | 499e1b491e5b710e4a4306ed410e3da97377fbe2b10195ece1491d012860736a | ::1              | 2026-04-15 23:57:41 | 2026-04-14 23:57:40 |
+|         59 |      15 | b93420cce64220549c28290f90574d5590adb59de2d9948d23d737548ffa0ce4 | ::1              | 2026-04-15 23:57:41 | 2026-04-14 23:57:41 |
+|         60 |       1 | 3c557e27a916fa9919ff8db5a7d6d2115cd0d82f45ca18732857e77655f2ebdc | ::ffff:127.0.0.1 | 2026-04-15 23:57:42 | 2026-04-14 23:57:41 |
+|         61 |       1 | b3878b1828be6341cc2603befce94a2c2f518b4ecaf33f0d89b51403cb4d810f | ::ffff:127.0.0.1 | 2026-04-15 23:57:54 | 2026-04-14 23:57:53 |
+|         62 |       1 | 02c16498dac61b1b36f17bec82cee8370e8f0b29f821327cef6858bb5ff0eab7 | ::ffff:127.0.0.1 | 2026-04-16 00:04:08 | 2026-04-15 00:04:08 |
+|         63 |      16 | 6d5ccb1306fa180b78a677fa76394928bdafda78b803403b0e0873d7fbed541a | ::ffff:127.0.0.1 | 2026-04-16 00:04:09 | 2026-04-15 00:04:08 |
+|         64 |      17 | 7beb0693ae94785e89f6efd6fe475a5199ec8a9dfe1e22bfa21c9401ae9439e4 | ::ffff:127.0.0.1 | 2026-04-16 00:04:10 | 2026-04-15 00:04:09 |
+|         65 |      18 | 50ab37af35984df49c627506d048b7bb54b8be23d2c23c0d99e90d0afedbf9fd | ::ffff:127.0.0.1 | 2026-04-16 00:04:10 | 2026-04-15 00:04:10 |
+|         66 |      19 | b19e290b270c2fe71864449d1aeb393a012664c804972d03868401f03e55a5aa | ::ffff:127.0.0.1 | 2026-04-16 00:04:10 | 2026-04-15 00:04:10 |
+|         67 |      20 | 374806f443ecb2216365d4ab41288e1f6837bebd00e120cfacba1d89fbdce0fb | ::ffff:127.0.0.1 | 2026-04-16 00:04:11 | 2026-04-15 00:04:10 |
+|         68 |      21 | ba33f4f7be7f3e6836ea468e0a31aa04d92b0675bfd2d76c575462978adca9f0 | ::ffff:127.0.0.1 | 2026-04-16 00:04:11 | 2026-04-15 00:04:10 |
+|         69 |       1 | 6dad610bbf3096bb427b6d590ceee5a0b67c7f9b2a7249ce5451e9ad26a23f80 | ::ffff:127.0.0.1 | 2026-04-16 00:04:11 | 2026-04-15 00:04:11 |
+|         70 |       9 | 4f3700f7d0a9e71f1290d796d9b6ab6be57faa9172cee1276ab418d3303fcd7f | ::1              | 2026-04-16 00:08:40 | 2026-04-15 00:08:39 |
+|         71 |       1 | cb7c40f1d74a8be0d8f8ca4f289c1d4fe6785a6ebc13bbe2d21818bb09a766eb | ::1              | 2026-04-16 00:12:36 | 2026-04-15 00:12:35 |
+|         72 |      22 | caf4c08240bec24c63f645dc8591ec7b07c39c5bab399bf3423d2c201d5b2d22 | ::1              | 2026-04-16 00:12:36 | 2026-04-15 00:12:36 |
+|         73 |       9 | e1aecc575eaa01b121652cc74775a3f6828aacc21f004478dc3e6d2de5d75a2b | ::1              | 2026-04-16 10:50:22 | 2026-04-15 10:50:22 |
+|         74 |       1 | 1129a75dd8431b9459af454375ca22760cba1ce62229b4fad8b543ccea0dbb5b | ::1              | 2026-04-16 10:51:13 | 2026-04-15 10:51:12 |
+|         76 |       9 | 5db01867435740cda9e413b8bccd21dbb8f62ce90c9e7ed31276c060bf12e6f0 | ::1              | 2026-04-16 11:32:10 | 2026-04-15 11:32:09 |
++------------+---------+------------------------------------------------------------------+------------------+---------------------+---------------------+
+
+===== SYSTEM_CONFIG =====
++-----------+--------------------------+--------------+---------------------+------------+
+| config_id | config_key               | config_value | updated_at          | updated_by |
++-----------+--------------------------+--------------+---------------------+------------+
+|         1 | allow_voter_registration | true         | 2026-04-13 11:49:33 |       NULL |
+|         2 | vote_hash_algorithm      | sha256       | 2026-04-13 11:49:33 |       NULL |
++-----------+--------------------------+--------------+---------------------+------------+
+
+===== VOTE_VERIFICATION =====
++-----------------+---------+------------------------------------------------------------------+---------------------+---------------------+---------------------+
+| verification_id | vote_id | vote_token                                                       | verification_status | verified_at         | created_at          |
++-----------------+---------+------------------------------------------------------------------+---------------------+---------------------+---------------------+
+|               1 |       1 | 0c8c6a315ab4c64d831b5d3581f538a85c5f3ca95943c195e335283cd223cb6e | VERIFIED            | 2026-04-13 11:50:04 | 2026-04-13 11:50:04 |
+|               2 |       2 | 19a998f60b854ae0db0349ff2fc0bc49db258444de6941cbc33ac6dfe5597b29 | VERIFIED            | 2026-04-13 11:59:01 | 2026-04-13 11:59:01 |
+|               3 |       3 | 60b65466f85fa3c153c2692a877b2966c8c9e9ec234438cca9c243c5cc801a23 | VERIFIED            | 2026-04-13 12:06:37 | 2026-04-13 12:06:37 |
+|               4 |       4 | fbbbd839e750dc13d4ce2ba374610ba14aab98146ee38b46a1b6ccda516f8e90 | VERIFIED            | 2026-04-13 12:09:55 | 2026-04-13 12:09:55 |
+|               5 |       5 | f46a810b9e7ba50c86219ccda702185d9526fa067a6616adc3b76151fe031e41 | VERIFIED            | 2026-04-13 20:38:04 | 2026-04-13 20:28:45 |
+|               6 |       6 | a7ab3baca01dc1b8d1871369b0755fc5e1c0ee166f09b23795545b501b2800c2 | VERIFIED            | 2026-04-13 20:50:20 | 2026-04-13 20:40:26 |
+|               7 |       7 | 7288bef38290334655f75d4e0e937fe2ac5701d88a21644d3a413ce1be4096ee | VERIFIED            | 2026-04-14 23:55:02 | 2026-04-14 23:55:02 |
+|               8 |       8 | c7450fbfd6c13ed1286e8ddfa6c8df9a38bebbb8cf79aab5898ea765d135f7da | VERIFIED            | 2026-04-14 23:57:41 | 2026-04-14 23:57:41 |
+|               9 |       9 | 30bbfa84913d8784efaf945e974c743b913c91addcd6f9456d0932aef75a8247 | VERIFIED            | 2026-04-15 00:04:10 | 2026-04-15 00:04:10 |
+|              10 |      10 | 80755ca884e2e5ec92102f5846cee3870c16f4d96e4400c55bd1684ab1fca1e4 | PENDING             | NULL                | 2026-04-15 00:04:10 |
+|              11 |      11 | 19922a678a3804096054b72da118b9b1fcbdef95698876d9da96ec2375f3f2ac | VERIFIED            | 2026-04-15 00:04:11 | 2026-04-15 00:04:11 |
+|              12 |      12 | aeb71f2114feac61d5897518da037a76f93a79bb624d21170fe45b128198f7a4 | VERIFIED            | 2026-04-15 00:04:11 | 2026-04-15 00:04:11 |
+|              13 |      13 | 2e2935e2af51337ad078d8eb73833a260a34d44749857396010ed98bb2e5a2f8 | VERIFIED            | 2026-04-15 00:04:11 | 2026-04-15 00:04:11 |
+|              14 |      14 | 543d247eb5266611d4be58e4b4974d5999c50f5892e630e87c790c9aad075c73 | VERIFIED            | 2026-04-15 00:04:11 | 2026-04-15 00:04:11 |
+|              15 |      15 | 63620843ea7e59478f7d1096ae7bb3d9ff5f116645502375e4325a31078a6cf8 | VERIFIED            | 2026-04-15 00:04:11 | 2026-04-15 00:04:11 |
+|              16 |      16 | 0b2e5b41c298c780f3f31c0df9c7638fefe9dfd13a04c28ae54fa667cb3caba5 | VERIFIED            | 2026-04-15 00:12:36 | 2026-04-15 00:12:36 |
++-----------------+---------+------------------------------------------------------------------+---------------------+---------------------+---------------------+
+
+===== VOTER =====
++----------+------------------------------------------------------------------+---------+---------------------+
+| voter_id | voter_hash                                                       | user_id | registered_at       |
++----------+------------------------------------------------------------------+---------+---------------------+
+|        1 | 2e3ac727c3d9fcf5059eb18bee934983b39d20dfdfdb6288d874fde238136e08 |       2 | 2026-04-13 11:50:04 |
+|        2 | b3b023dbca261937102b980ea840c03fe0aecf9c3eb61ec067bc18e7c232f64c |       3 | 2026-04-13 11:59:01 |
+|        3 | 11744427808bf0fe315c0a277dbc3d5c825bc56aece1825a8cfc510362c0f1b3 |       4 | 2026-04-13 12:06:37 |
+|        4 | 3eea50dd62fa3a65380c134223d4bb5ec9a253f306e574f02af8cb4c68fc7f59 |       5 | 2026-04-13 12:09:55 |
+|        5 | f7135ddac70853f5f3756a9ef61cb4f63904f3bb022b957902cf50c98b01879f |       9 | 2026-04-13 20:26:06 |
+|        6 | 8da1882f9ad3a2449e5a804cade5d62564d98a53885f911dc4a5ae2ceea095e2 |       9 | 2026-04-13 20:39:43 |
+|        7 | b0befc02ed8c646dee4c81e2e376f10fae5c936df028bdfb549a8f3e7bf88407 |      13 | 2026-04-14 23:55:02 |
+|        8 | 88a2dcf65fb452fa19229cf3c8256673ad93989b3e8649fe521458e5f97aa681 |      15 | 2026-04-14 23:57:41 |
+|        9 | 68aba01d456dd3a0186cd0c1945521dc5c91d16aba0316a134dd79908119d9c7 |      17 | 2026-04-15 00:04:10 |
+|       10 | 739812b55d38e62d7657140ac6b7d7b4712834643ac305c2e6b6ab520aa85b82 |      18 | 2026-04-15 00:04:10 |
+|       11 | 20847037e791ac6502c38c1b6360f10a5d823f07841f7a793ae05f39c77b2613 |      19 | 2026-04-15 00:04:10 |
+|       12 | d0d4c984b051c228eaaf5e67ef66833773e2cbd6683b51b573149da74e292e77 |      20 | 2026-04-15 00:04:10 |
+|       13 | 8bc1d55f08c8947955dad48ea83f25f45bae93620fa836ae53d956cff04da0c4 |      21 | 2026-04-15 00:04:11 |
+|       14 | 92fd7f2c99ef3ff14798924612566cceb584155554bb34b93ba10cf76362a2dd |      22 | 2026-04-15 00:12:36 |
+|       15 | ff5ba3a53da7e5741ef5704820cace0d08bd1e94101cc2f0f673fd7a2ddbbc14 |       9 | 2026-04-15 11:32:24 |
++----------+------------------------------------------------------------------+---------+---------------------+
+
+===== VOTES =====
++---------+-------------+----------+--------------+------------------------------------------------------------------+------------------------------------------------------------------+------------------------------------------------------------------+---------------------+
+| vote_id | election_id | voter_id | candidate_id | vote_token                                                       | prev_hash                                                        | current_hash                                                     | vote_time           |
++---------+-------------+----------+--------------+------------------------------------------------------------------+------------------------------------------------------------------+------------------------------------------------------------------+---------------------+
+|       1 |           1 |        1 |            1 | 0c8c6a315ab4c64d831b5d3581f538a85c5f3ca95943c195e335283cd223cb6e | 0000000000000000000000000000000000000000000000000000000000000000 | be8fd2f853e5e51c7b13a2e7cb83220901c38803a4764182082f3bc2eeec7d6d | 2026-04-13 11:50:04 |
+|       2 |           2 |        2 |            3 | 19a998f60b854ae0db0349ff2fc0bc49db258444de6941cbc33ac6dfe5597b29 | 0000000000000000000000000000000000000000000000000000000000000000 | 0161f77ab8b1ec0b336c9f60a6af87b6b446318c2b03491b3a4d401ca8df8289 | 2026-04-13 11:59:02 |
+|       3 |           3 |        3 |            5 | 60b65466f85fa3c153c2692a877b2966c8c9e9ec234438cca9c243c5cc801a23 | 0000000000000000000000000000000000000000000000000000000000000000 | 1f541de27b1d818d635e2c3ae33ea0713d5c3a32e43c76ef7b265f16df40e29d | 2026-04-13 12:06:37 |
+|       4 |           4 |        4 |            7 | fbbbd839e750dc13d4ce2ba374610ba14aab98146ee38b46a1b6ccda516f8e90 | 0000000000000000000000000000000000000000000000000000000000000000 | 21830c7b09f6214f7c30862bdfe5e0c7716cfd1b307479e4673b8634d330c681 | 2026-04-13 12:09:56 |
+|       5 |           5 |        5 |           11 | f46a810b9e7ba50c86219ccda702185d9526fa067a6616adc3b76151fe031e41 | 0000000000000000000000000000000000000000000000000000000000000000 | 6ca80082bd742316fbfa2e2d274e47044396549d5030c574ff7488634bafc52e | 2026-04-13 20:28:45 |
+|       6 |           5 |        6 |           14 | a7ab3baca01dc1b8d1871369b0755fc5e1c0ee166f09b23795545b501b2800c2 | 6ca80082bd742316fbfa2e2d274e47044396549d5030c574ff7488634bafc52e | 1fce560e7656e819ba18e8758fda8a500bc93565fec41c9c001bf2a45d04c5c6 | 2026-04-13 20:40:26 |
+|       7 |           6 |        7 |           15 | 7288bef38290334655f75d4e0e937fe2ac5701d88a21644d3a413ce1be4096ee | 0000000000000000000000000000000000000000000000000000000000000000 | d2d62af2810d7addce9caabb1eaf23a03c5246c1bb6d6be2c4ce9cda97b06d56 | 2026-04-14 23:55:03 |
+|       8 |           7 |        8 |           17 | c7450fbfd6c13ed1286e8ddfa6c8df9a38bebbb8cf79aab5898ea765d135f7da | 0000000000000000000000000000000000000000000000000000000000000000 | 438f245a622a8d5fe613403a4efcbce3d84fae3f155724b73bfbcb222449f216 | 2026-04-14 18:27:41 |
+|       9 |           8 |        9 |           19 | 30bbfa84913d8784efaf945e974c743b913c91addcd6f9456d0932aef75a8247 | 0000000000000000000000000000000000000000000000000000000000000000 | 8c25a2fe229b01fc5dfba1a9e468a97a83668a555e59fb08a1b57d275e444be0 | 2026-04-14 18:34:10 |
+|      10 |           8 |       10 |           20 | 80755ca884e2e5ec92102f5846cee3870c16f4d96e4400c55bd1684ab1fca1e4 | 8c25a2fe229b01fc5dfba1a9e468a97a83668a555e59fb08a1b57d275e444be0 | c14186c0ba78c2a23f15c71248f61d9f72cf4de9908b85c14ec9f44c41e37ba8 | 2026-04-14 18:34:10 |
+|      11 |           9 |        9 |           22 | 19922a678a3804096054b72da118b9b1fcbdef95698876d9da96ec2375f3f2ac | 0000000000000000000000000000000000000000000000000000000000000000 | 4bf2ab47c9f7d8358af5d052772a3b3247c52c0ff0823f00a9e1bb29de3167c9 | 2026-04-14 18:34:11 |
+|      12 |           9 |       10 |           22 | aeb71f2114feac61d5897518da037a76f93a79bb624d21170fe45b128198f7a4 | 4bf2ab47c9f7d8358af5d052772a3b3247c52c0ff0823f00a9e1bb29de3167c9 | 7b8c806228d10af4119eedc47c0155d9e1d4dbe97b2a571e373d88e914c51578 | 2026-04-14 18:34:11 |
+|      13 |           9 |       11 |           23 | 2e2935e2af51337ad078d8eb73833a260a34d44749857396010ed98bb2e5a2f8 | 7b8c806228d10af4119eedc47c0155d9e1d4dbe97b2a571e373d88e914c51578 | 63319ce65aa11a2b1796f713a861421326daa5e8daae645348179de5f5ad4ab8 | 2026-04-14 18:34:11 |
+|      14 |           9 |       12 |           24 | 543d247eb5266611d4be58e4b4974d5999c50f5892e630e87c790c9aad075c73 | 63319ce65aa11a2b1796f713a861421326daa5e8daae645348179de5f5ad4ab8 | 8926a576ee0aa95fecb17a9b47c080e6dd9d41b05be3d904398aa6138048c47e | 2026-04-14 18:34:11 |
+|      15 |           9 |       13 |           22 | 63620843ea7e59478f7d1096ae7bb3d9ff5f116645502375e4325a31078a6cf8 | 8926a576ee0aa95fecb17a9b47c080e6dd9d41b05be3d904398aa6138048c47e | 15e40de10f29362965a1f48797f837c3e178227ef5ec186971e77310e86fc39b | 2026-04-14 18:34:11 |
+|      16 |          10 |       14 |           25 | 0b2e5b41c298c780f3f31c0df9c7638fefe9dfd13a04c28ae54fa667cb3caba5 | 0000000000000000000000000000000000000000000000000000000000000000 | 5610c8f68dc9624c4cd6e11406cc46635e6a44e4e6205ff19d302e0b61a11c24 | 2026-04-14 18:42:36 |
++---------+-------------+----------+--------------+------------------------------------------------------------------+------------------------------------------------------------------+------------------------------------------------------------------+---------------------+
+

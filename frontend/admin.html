@@ -1,0 +1,1427 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="/shared.css">
+  <style>
+    :root {
+      --accent: #e09b2d;
+      --accent-rgb: 224 155 45;
+    }
+  </style>
+  <script>
+    // Configure API endpoint for frontend connectivity
+    window.EV_BASE_URL = window.location.origin;
+  </script>
+</head>
+
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-monogram">EV</div>
+        <div>
+          <div class="brand-role">Admin</div>
+          <div class="brand-title">Election Control</div>
+        </div>
+        <button id="sidebarToggle" class="sidebar-toggle" type="button" aria-expanded="false">Menu</button>
+      </div>
+
+      <nav id="adminSectionNav" class="sidebar-nav auth-only">
+        <button class="nav-item active" data-section="elections" type="button" aria-current="page">Election
+          Manager</button>
+        <button class="nav-item" data-section="candidates" type="button">Candidates</button>
+        <button class="nav-item" data-section="approvals" type="button">Pending Approvals</button>
+        <button class="nav-item" data-section="results" type="button">Results</button>
+      </nav>
+
+      <nav class="sidebar-nav login-only">
+        <a class="nav-item" href="/voter">Voter Dashboard</a>
+        <a class="nav-item active" href="/admin" aria-current="page">Admin Dashboard</a>
+        <a class="nav-item" href="/auditor">Auditor Dashboard</a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div id="sessionState" class="terminal-badge">SIGNED OUT</div>
+        <div id="sessionUser" class="session-meta">No active JWT session.</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="main-inner stack">
+        <header class="page-header reveal" style="--delay:60ms">
+          <div>
+            <h1 class="page-title">Administration Dashboard</h1>
+            <p class="page-subtitle">Manage election lifecycle, registration approvals, and official results.</p>
+          </div>
+          <button id="logoutButton" class="btn btn-secondary hidden" type="button">Logout</button>
+        </header>
+
+        <div class="context-strip reveal" style="--delay:120ms">
+          <div class="ctx-item">
+            <span class="ctx-label">Role</span>
+            <span id="ctxRole" class="ctx-value">ADMIN</span>
+          </div>
+          <div class="ctx-item">
+            <span class="ctx-label">Focused Election</span>
+            <span id="ctxElection" class="ctx-value">NONE</span>
+          </div>
+          <div class="ctx-item">
+            <span class="ctx-label">Last Sync</span>
+            <span id="ctxLastSync" class="ctx-value">--</span>
+          </div>
+        </div>
+
+        <div id="sessionWarning" class="session-warning hidden reveal" style="--delay:180ms">
+          <span id="sessionWarningText" class="session-warning-text">Session will expire soon.</span>
+          <button id="reloginButton" class="btn btn-secondary btn-xs" type="button">Re-Login</button>
+        </div>
+
+        <section class="login-only reveal" style="--delay:180ms">
+          <div class="panel stack accent-card">
+            <div class="section-head">
+              <div class="section-kicker">Authentication</div>
+              <h2 class="section-title">Admin Sign In</h2>
+              <p class="section-subtitle">Only authorized election administrators can access this console.</p>
+            </div>
+            <form id="loginForm" class="stack" autocomplete="off">
+              <div class="grid-2">
+                <div>
+                  <label for="loginEmail">Email Address</label>
+                  <input id="loginEmail" type="email" placeholder="admin@example.com" required>
+                </div>
+                <div>
+                  <label for="loginPassword">Password</label>
+                  <input id="loginPassword" type="password" placeholder="Password" required>
+                </div>
+              </div>
+              <div class="inline-actions">
+                <button class="btn btn-primary" type="submit">Sign In</button>
+              </div>
+              <div id="loginMessage" class="inline-message neutral"></div>
+            </form>
+          </div>
+        </section>
+
+        <section class="auth-only stack reveal" style="--delay:180ms">
+          <div id="section-elections" class="admin-section">
+            <div class="panel stack accent-card">
+              <div class="section-head">
+                <div class="section-kicker">Election Manager</div>
+                <h2 class="section-title">Election Lifecycle</h2>
+                <p class="section-subtitle">Create elections, activate drafts, and end active elections.</p>
+              </div>
+
+              <div class="inline-actions">
+                <button id="refreshElections" class="btn btn-secondary" type="button">Refresh Elections</button>
+                <button id="toggleCreateElection" class="btn btn-primary" type="button">Create Election</button>
+              </div>
+
+              <div id="createElectionPanel" class="panel hidden">
+                <form id="createElectionForm" class="stack">
+                  <div>
+                    <label for="electionTitle">Election Title</label>
+                    <input id="electionTitle" type="text" placeholder="Election title" required>
+                  </div>
+                  <div>
+                    <label for="electionDescription">Description</label>
+                    <textarea id="electionDescription" placeholder="Election description"></textarea>
+                  </div>
+                  <div class="grid-2">
+                    <div>
+                      <label for="startDate">Start Date</label>
+                      <input id="startDate" type="date" required>
+                    </div>
+                    <div>
+                      <label for="endDate">End Date</label>
+                      <input id="endDate" type="date" required>
+                    </div>
+                  </div>
+                  <div class="inline-actions">
+                    <button class="btn btn-primary" type="submit">Save Election</button>
+                  </div>
+                  <div id="createElectionMessage" class="inline-message neutral"></div>
+                </form>
+              </div>
+
+              <div class="filter-tabs" id="electionStatusTabs" role="tablist" aria-label="Election status filter">
+                <button class="filter-tab active" data-status="ALL" type="button">ALL</button>
+                <button class="filter-tab" data-status="DRAFT" type="button">DRAFT</button>
+                <button class="filter-tab" data-status="ACTIVE" type="button">ACTIVE</button>
+                <button class="filter-tab" data-status="ENDED" type="button">ENDED</button>
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <label for="electionSearch">Search Elections</label>
+                  <input id="electionSearch" type="search" placeholder="Search title or description">
+                </div>
+                <div>
+                  <label for="electionPageSize">Rows Per Page</label>
+                  <select id="electionPageSize">
+                    <option value="5">5</option>
+                    <option value="10" selected>10</option>
+                    <option value="20">20</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="electionEmpty" class="empty-state hidden">
+                <strong>No elections found</strong>
+                Create an election to begin.
+              </div>
+
+              <div id="electionTableWrap" class="table-shell admin-elections-table hidden">
+                <table>
+                  <thead>
+                    <tr>
+                      <th><button class="sort-head active" type="button" data-sort-key="id">ID</button></th>
+                      <th>Title</th>
+                      <th><button class="sort-head" type="button" data-sort-key="status">Status</button></th>
+                      <th><button class="sort-head" type="button" data-sort-key="dates">Dates</button></th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="electionBody"></tbody>
+                </table>
+              </div>
+              <div id="electionSkeleton" class="skeleton-block hidden">
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line"></div>
+              </div>
+
+              <div id="electionPagination" class="inline-actions hidden"></div>
+              <div id="electionMessage" class="inline-message neutral"></div>
+            </div>
+          </div>
+
+          <div id="section-candidates" class="admin-section hidden">
+            <div class="panel stack accent-card">
+              <div class="section-head">
+                <div class="section-kicker">Candidate Manager</div>
+                <h2 class="section-title">Add Candidate Profiles</h2>
+                <p class="section-subtitle">Attach candidates to an election before activation.</p>
+              </div>
+              <form id="candidateForm" class="stack">
+                <div class="grid-2">
+                  <div>
+                    <label for="candidateElection">Election</label>
+                    <select id="candidateElection"></select>
+                  </div>
+                  <div>
+                    <label for="candidateName">Full Name</label>
+                    <input id="candidateName" type="text" placeholder="Candidate full name" required>
+                  </div>
+                </div>
+                <div class="grid-2">
+                  <div>
+                    <label for="candidateParty">Party Affiliation</label>
+                    <input id="candidateParty" type="text" placeholder="Party affiliation">
+                  </div>
+                  <div>
+                    <label for="candidatePhoto">Photo URL</label>
+                    <input id="candidatePhoto" type="url" placeholder="https://example.com/photo.jpg">
+                  </div>
+                </div>
+                <div>
+                  <label for="candidateBio">Bio</label>
+                  <textarea id="candidateBio" placeholder="Candidate bio"></textarea>
+                </div>
+                <div class="inline-actions">
+                  <button id="candidateSubmit" class="btn btn-primary" type="submit">Add Candidate</button>
+                </div>
+                <div id="candidateMessage" class="inline-message neutral"></div>
+              </form>
+            </div>
+          </div>
+
+          <div id="section-approvals" class="admin-section hidden">
+            <div class="panel stack accent-card">
+              <div class="section-head">
+                <div class="section-kicker">Pending Approvals<span id="pendingCount" class="pending-count">0</span>
+                </div>
+                <h2 class="section-title">Registration Queue</h2>
+                <p class="section-subtitle">Approve or reject registrations inline for a selected election.</p>
+              </div>
+              <div id="approvalUpdatedAt" class="last-updated">Last Updated: --</div>
+
+              <div class="grid-2">
+                <div>
+                  <label for="pendingElectionId">Election ID</label>
+                  <input id="pendingElectionId" type="number" min="1" placeholder="1">
+                </div>
+                <div>
+                  <label>&nbsp;</label>
+                  <button id="loadPending" class="btn btn-secondary" type="button">Load Pending</button>
+                </div>
+              </div>
+
+              <div id="approvalEmpty" class="empty-state hidden">
+                <strong>No pending registrations</strong>
+                Pending rows for the selected election will appear here.
+              </div>
+
+              <div id="approvalTableWrap" class="table-shell hidden">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Voter Email / Hash</th>
+                      <th>Election</th>
+                      <th>Submitted At</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="approvalBody"></tbody>
+                </table>
+              </div>
+              <div id="approvalSkeleton" class="skeleton-block hidden">
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line"></div>
+              </div>
+
+              <div id="approvalMessage" class="inline-message neutral"></div>
+            </div>
+          </div>
+
+          <div id="section-results" class="admin-section hidden">
+            <div class="panel stack accent-card">
+              <div class="section-head">
+                <div class="section-kicker">Results View</div>
+                <h2 class="section-title">Election Results</h2>
+                <p class="section-subtitle">Compute official tally after election status is ENDED.</p>
+              </div>
+              <div id="resultsUpdatedAt" class="last-updated">Last Updated: --</div>
+
+              <form id="resultsForm" class="stack">
+                <div class="grid-2">
+                  <div>
+                    <label for="resultsElectionId">Election ID</label>
+                    <input id="resultsElectionId" type="number" min="1" placeholder="1" required>
+                  </div>
+                  <div>
+                    <label>&nbsp;</label>
+                    <button class="btn btn-secondary" type="submit">Compute Results</button>
+                  </div>
+                </div>
+                <div id="resultsMessage" class="inline-message neutral"></div>
+              </form>
+
+              <div class="panel stack">
+                <div class="section-head">
+                  <div class="section-kicker">Vote Verification</div>
+                  <h3 class="section-title">Review Receipt Token</h3>
+                  <p class="section-subtitle">Check token status and mark as VERIFIED or INVALID.</p>
+                </div>
+                <div class="grid-2">
+                  <div>
+                    <label for="adminVerifyToken">Vote Token</label>
+                    <input id="adminVerifyToken" type="text" placeholder="64-char receipt token">
+                  </div>
+                  <div class="inline-actions">
+                    <button id="adminVerifyCheck" class="btn btn-secondary" type="button">Check Token</button>
+                    <button id="adminMarkVerified" class="btn btn-primary" type="button">Mark VERIFIED</button>
+                    <button id="adminMarkInvalid" class="btn btn-danger" type="button">Mark INVALID</button>
+                  </div>
+                </div>
+                <div id="adminVerifyMessage" class="inline-message neutral"></div>
+                <div id="adminVerifyResult" class="panel hidden"></div>
+              </div>
+
+              <div id="resultsEmpty" class="empty-state">
+                <strong>No results loaded</strong>
+                Compute an election result to render the candidate bars.
+              </div>
+
+              <div id="resultsChart" class="panel hidden"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="toastHost" class="toast-host" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    const BASE_URL = (window.EV_BASE_URL || '').replace(/\/$/, '');
+    const API_BASE = `${BASE_URL}/api`;
+    const tokenKey = 'ev_token';
+    const legacyTokenKey = 'evoting_token';
+    const emailKey = 'ev_user_email';
+
+    const bootToken = localStorage.getItem(tokenKey) || localStorage.getItem(legacyTokenKey) || '';
+    if (bootToken && !localStorage.getItem(tokenKey)) {
+      localStorage.setItem(tokenKey, bootToken);
+    }
+    if (localStorage.getItem(legacyTokenKey)) {
+      localStorage.removeItem(legacyTokenKey);
+    }
+
+    const state = {
+      token: bootToken,
+      email: localStorage.getItem(emailKey) || '',
+      user: null,
+      elections: [],
+      pendingRows: [],
+      activeSection: 'elections',
+      electionSearch: '',
+      electionStatus: 'ALL',
+      electionPage: 1,
+      electionPageSize: 10,
+      electionSortKey: 'id',
+      electionSortDir: 'asc',
+    };
+    let sessionWarningTimer = null;
+    let roleHandled = false;
+    const REQUIRED_ROLE = 'admin';
+
+    const els = {
+      sidebarToggle: document.getElementById('sidebarToggle'),
+      loginForm: document.getElementById('loginForm'),
+      loginEmail: document.getElementById('loginEmail'),
+      loginPassword: document.getElementById('loginPassword'),
+      loginMessage: document.getElementById('loginMessage'),
+      logoutButton: document.getElementById('logoutButton'),
+      reloginButton: document.getElementById('reloginButton'),
+      sessionState: document.getElementById('sessionState'),
+      sessionUser: document.getElementById('sessionUser'),
+      sessionWarning: document.getElementById('sessionWarning'),
+      sessionWarningText: document.getElementById('sessionWarningText'),
+      ctxRole: document.getElementById('ctxRole'),
+      ctxElection: document.getElementById('ctxElection'),
+      ctxLastSync: document.getElementById('ctxLastSync'),
+      toastHost: document.getElementById('toastHost'),
+      nav: document.getElementById('adminSectionNav'),
+      refreshElections: document.getElementById('refreshElections'),
+      toggleCreateElection: document.getElementById('toggleCreateElection'),
+      createElectionPanel: document.getElementById('createElectionPanel'),
+      createElectionForm: document.getElementById('createElectionForm'),
+      electionTitle: document.getElementById('electionTitle'),
+      electionDescription: document.getElementById('electionDescription'),
+      startDate: document.getElementById('startDate'),
+      endDate: document.getElementById('endDate'),
+      createElectionMessage: document.getElementById('createElectionMessage'),
+      electionStatusTabs: document.getElementById('electionStatusTabs'),
+      electionSearch: document.getElementById('electionSearch'),
+      electionPageSize: document.getElementById('electionPageSize'),
+      electionSortHeads: document.querySelectorAll('[data-sort-key]'),
+      electionEmpty: document.getElementById('electionEmpty'),
+      electionTableWrap: document.getElementById('electionTableWrap'),
+      electionSkeleton: document.getElementById('electionSkeleton'),
+      electionBody: document.getElementById('electionBody'),
+      electionPagination: document.getElementById('electionPagination'),
+      electionMessage: document.getElementById('electionMessage'),
+      candidateForm: document.getElementById('candidateForm'),
+      candidateElection: document.getElementById('candidateElection'),
+      candidateName: document.getElementById('candidateName'),
+      candidateParty: document.getElementById('candidateParty'),
+      candidatePhoto: document.getElementById('candidatePhoto'),
+      candidateBio: document.getElementById('candidateBio'),
+      candidateSubmit: document.getElementById('candidateSubmit'),
+      candidateMessage: document.getElementById('candidateMessage'),
+      pendingElectionId: document.getElementById('pendingElectionId'),
+      loadPending: document.getElementById('loadPending'),
+      pendingCount: document.getElementById('pendingCount'),
+      approvalUpdatedAt: document.getElementById('approvalUpdatedAt'),
+      approvalMessage: document.getElementById('approvalMessage'),
+      approvalEmpty: document.getElementById('approvalEmpty'),
+      approvalSkeleton: document.getElementById('approvalSkeleton'),
+      approvalTableWrap: document.getElementById('approvalTableWrap'),
+      approvalBody: document.getElementById('approvalBody'),
+      resultsForm: document.getElementById('resultsForm'),
+      resultsElectionId: document.getElementById('resultsElectionId'),
+      resultsUpdatedAt: document.getElementById('resultsUpdatedAt'),
+      resultsMessage: document.getElementById('resultsMessage'),
+      resultsEmpty: document.getElementById('resultsEmpty'),
+      resultsChart: document.getElementById('resultsChart'),
+      adminVerifyToken: document.getElementById('adminVerifyToken'),
+      adminVerifyCheck: document.getElementById('adminVerifyCheck'),
+      adminMarkVerified: document.getElementById('adminMarkVerified'),
+      adminMarkInvalid: document.getElementById('adminMarkInvalid'),
+      adminVerifyMessage: document.getElementById('adminVerifyMessage'),
+      adminVerifyResult: document.getElementById('adminVerifyResult'),
+    };
+
+    function parseJwt(token) {
+      try {
+        return JSON.parse(atob(token.split('.')[1]));
+      } catch {
+        return null;
+      }
+    }
+
+    function flashStatus(node) {
+      node.classList.remove('flash-status');
+      void node.offsetWidth;
+      node.classList.add('flash-status');
+    }
+
+    function showToast(text, tone = 'neutral') {
+      if (!text || !els.toastHost || tone === 'neutral') {
+        return;
+      }
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${tone}`;
+      toast.textContent = text;
+      els.toastHost.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add('show'));
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 180);
+      }, 2400);
+    }
+
+    function markLastSync() {
+      const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      els.ctxLastSync.textContent = stamp;
+    }
+
+    function setContextElection(electionId) {
+      if (!electionId) {
+        els.ctxElection.textContent = 'NONE';
+        return;
+      }
+      els.ctxElection.textContent = `#${Number(electionId)}`;
+    }
+
+    function setLastUpdated(node) {
+      if (!node) return;
+      node.textContent = `Last Updated: ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+    }
+
+    function setFieldHint(input, message, tone = '') {
+      if (!input) return;
+      let hint = input.nextElementSibling;
+      if (!hint || !hint.classList.contains('field-hint')) {
+        hint = document.createElement('div');
+        hint.className = 'field-hint';
+        input.insertAdjacentElement('afterend', hint);
+      }
+      hint.className = `field-hint${tone ? ` ${tone}` : ''}`;
+      hint.textContent = message || '';
+    }
+
+    function setupInlineValidation() {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      els.startDate.min = todayIso;
+      els.endDate.min = todayIso;
+
+      const runEmailHint = () => {
+        const value = els.loginEmail.value.trim();
+        if (!value) {
+          setFieldHint(els.loginEmail, '');
+          return;
+        }
+        const ok = validateEmail(value);
+        setFieldHint(els.loginEmail, ok ? '' : 'Email format looks invalid.', ok ? '' : 'error');
+      };
+      const runPasswordHint = () => {
+        const value = els.loginPassword.value;
+        if (!value) {
+          setFieldHint(els.loginPassword, '');
+          return;
+        }
+        const ok = validatePassword(value);
+        setFieldHint(els.loginPassword, ok ? '' : 'Use at least 6 characters.', ok ? '' : 'error');
+      };
+      const runDateHint = () => {
+        if (!els.startDate.value || !els.endDate.value) {
+          setFieldHint(els.endDate, '');
+          return;
+        }
+        els.endDate.min = els.startDate.value;
+        const ok = new Date(els.startDate.value) <= new Date(els.endDate.value);
+        setFieldHint(els.endDate, ok ? '' : 'End date must be on or after start date.', ok ? '' : 'error');
+      };
+
+      els.loginEmail.addEventListener('input', runEmailHint);
+      els.loginEmail.addEventListener('blur', runEmailHint);
+      els.loginPassword.addEventListener('input', runPasswordHint);
+      els.loginPassword.addEventListener('blur', runPasswordHint);
+      els.startDate.addEventListener('change', runDateHint);
+      els.endDate.addEventListener('change', runDateHint);
+      els.endDate.addEventListener('input', runDateHint);
+
+      const openPicker = (event) => {
+        const input = event.currentTarget;
+        if (typeof input.showPicker === 'function') {
+          try {
+            input.showPicker();
+          } catch {
+            // Some browsers block showPicker unless directly user-initiated.
+          }
+        }
+      };
+      els.startDate.addEventListener('focus', openPicker);
+      els.endDate.addEventListener('focus', openPicker);
+    }
+
+    function setupSidebarToggle() {
+      if (!els.sidebarToggle) return;
+      const sidebar = document.querySelector('.sidebar');
+      const sync = () => {
+        const isMobile = window.matchMedia('(max-width: 900px)').matches;
+        if (!isMobile) {
+          sidebar.classList.add('open');
+          els.sidebarToggle.setAttribute('aria-expanded', 'true');
+          return;
+        }
+        if (!sidebar.classList.contains('open')) {
+          els.sidebarToggle.setAttribute('aria-expanded', 'false');
+        }
+      };
+      if (window.matchMedia('(max-width: 900px)').matches) {
+        sidebar.classList.remove('open');
+      } else {
+        sidebar.classList.add('open');
+      }
+      els.sidebarToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+        els.sidebarToggle.setAttribute('aria-expanded', sidebar.classList.contains('open') ? 'true' : 'false');
+      });
+      window.addEventListener('resize', sync);
+      sync();
+    }
+
+    function updateSessionWarning() {
+      if (!state.user || !state.user.exp) {
+        els.sessionWarning.classList.add('hidden');
+        return;
+      }
+      const msLeft = (Number(state.user.exp) * 1000) - Date.now();
+      if (msLeft <= 0) {
+        els.sessionWarningText.textContent = 'Session expired. Re-login to continue.';
+        els.sessionWarning.classList.remove('hidden');
+        return;
+      }
+      const minutes = Math.ceil(msLeft / 60000);
+      if (minutes <= 10) {
+        els.sessionWarningText.textContent = `Session expires in ${minutes} minute${minutes === 1 ? '' : 's'}. Re-login recommended.`;
+        els.sessionWarning.classList.remove('hidden');
+      } else {
+        els.sessionWarning.classList.add('hidden');
+      }
+    }
+
+    function statusClass(status) {
+      const value = String(status || '').toUpperCase();
+      if (value === 'ACTIVE') return 'status-active';
+      if (value === 'DRAFT') return 'status-draft';
+      if (value === 'ENDED') return 'status-ended';
+      if (value === 'PENDING') return 'status-pending';
+      if (value === 'APPROVED' || value === 'VERIFIED') return 'status-approved';
+      if (value === 'REJECTED' || value === 'INVALID' || value === 'TAMPERED') return 'status-rejected';
+      return 'status-neutral';
+    }
+
+    function statusBadge(status) {
+      const normalized = String(status || 'UNKNOWN').toUpperCase();
+      return `<span class="status-badge ${statusClass(normalized)}">${normalized}</span>`;
+    }
+
+    function clearSessionState() {
+      state.token = '';
+      state.user = null;
+      state.email = '';
+      state.elections = [];
+      state.pendingRows = [];
+      localStorage.removeItem(tokenKey);
+      localStorage.removeItem(emailKey);
+      setContextElection(null);
+    }
+
+    function headers(extra = {}) {
+      const result = { ...extra };
+      if (state.token) {
+        result.Authorization = `Bearer ${state.token}`;
+      }
+      return result;
+    }
+
+    async function api(path, options = {}) {
+      const response = await fetch(`${API_BASE}${path}`, {
+        ...options,
+        headers: headers(options.headers || {}),
+      });
+
+      let data = null;
+      try {
+        data = await response.json();
+      } catch {
+        data = null;
+      }
+
+      if (!response.ok) {
+        if (response.status === 401 && state.token) {
+          clearSessionState();
+          syncAuthUi();
+        }
+        throw new Error(data?.error || data?.message || `Request failed with ${response.status}`);
+      }
+      return data;
+    }
+
+    function setMessage(node, text, tone = 'neutral') {
+      node.textContent = text || '';
+      node.className = `inline-message ${tone}`;
+      showToast(text, tone);
+    }
+
+    function validateEmail(value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim());
+    }
+
+    function validatePassword(value) {
+      return String(value || '').trim().length >= 6;
+    }
+
+    function toMysqlDatetime(value, boundary = 'start') {
+      if (!value) return '';
+      if (value.length === 10) {
+        return boundary === 'end' ? `${value} 23:59:59` : `${value} 00:00:00`;
+      }
+      return value.length === 16 ? `${value.replace('T', ' ')}:00` : value.replace('T', ' ');
+    }
+
+    function formatDate(value) {
+      return value ? new Date(value).toLocaleString() : '—';
+    }
+
+    function truncateHash(value) {
+      if (!value) return 'N/A';
+      return value.length <= 22 ? value : `${value.slice(0, 12)}...${value.slice(-8)}`;
+    }
+
+    function isLikelyVoteToken(value) {
+      return /^[a-f0-9]{64}$/i.test(String(value || '').trim());
+    }
+
+    async function fetchVoteTokenDetails(token) {
+      return api(`/verify/${encodeURIComponent(token)}`);
+    }
+
+    async function updateVoteTokenStatus(token, status) {
+      return api(`/verify/${encodeURIComponent(token)}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      });
+    }
+
+    function renderVoteTokenDetails(target, details) {
+      const status = String(details?.verification_status || 'PENDING').toUpperCase();
+      target.classList.remove('hidden');
+      target.innerHTML = `
+        <div class="section-head">
+          <div class="section-kicker">Token Snapshot</div>
+          <h3 class="section-title">Current Verification Status</h3>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label>Election</label>
+            <div>${details?.election_name || '—'}</div>
+          </div>
+          <div>
+            <label>Vote Time</label>
+            <div>${formatDate(details?.vote_time)}</div>
+          </div>
+          <div>
+            <label>Status</label>
+            <div>${statusBadge(status)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function handleVoteTokenAction(action) {
+      const token = els.adminVerifyToken.value.trim();
+      if (!isLikelyVoteToken(token)) {
+        setMessage(els.adminVerifyMessage, 'Enter a valid 64-character vote token.', 'error');
+        els.adminVerifyToken.focus();
+        return;
+      }
+
+      els.adminVerifyResult.classList.add('hidden');
+      if (action === 'CHECK') {
+        setMessage(els.adminVerifyMessage, 'Fetching token details...', 'neutral');
+      } else {
+        setMessage(els.adminVerifyMessage, `Updating token status to ${action}...`, 'neutral');
+      }
+
+      try {
+        if (action !== 'CHECK') {
+          await updateVoteTokenStatus(token, action);
+        }
+        const details = await fetchVoteTokenDetails(token);
+        renderVoteTokenDetails(els.adminVerifyResult, details);
+        markLastSync();
+        setMessage(
+          els.adminVerifyMessage,
+          action === 'CHECK' ? 'Token details loaded.' : `Token updated to ${action}.`,
+          'success'
+        );
+      } catch (error) {
+        els.adminVerifyResult.classList.add('hidden');
+        setMessage(els.adminVerifyMessage, error.message, 'error');
+      }
+    }
+
+    function currentRole() {
+      return String(state.user?.role || '').toLowerCase();
+    }
+
+    function hasRequiredRole() {
+      return currentRole() === REQUIRED_ROLE;
+    }
+
+    function enforceRoleAccess() {
+      if (!state.user) {
+        roleHandled = false;
+        return true;
+      }
+      if (hasRequiredRole()) {
+        roleHandled = false;
+        return true;
+      }
+      if (!roleHandled) {
+        roleHandled = true;
+        const role = currentRole() || 'voter';
+        clearSessionState();
+        syncAuthUi();
+        setMessage(els.loginMessage, `Signed out: ${role.toUpperCase()} cannot access Admin Dashboard. Please sign in as ADMIN.`, 'error');
+      }
+      return false;
+    }
+
+    function syncAuthUi() {
+      state.user = state.token ? parseJwt(state.token) : null;
+      const isAuthenticated = Boolean(state.user);
+      document.body.classList.toggle('authenticated', isAuthenticated);
+      els.logoutButton.classList.toggle('hidden', !isAuthenticated);
+
+      if (isAuthenticated) {
+        const role = String(state.user.role || 'admin').toUpperCase();
+        els.ctxRole.textContent = role;
+        els.sessionState.textContent = 'SESSION ACTIVE';
+        els.sessionState.className = 'terminal-badge active';
+        els.sessionUser.textContent = `${role} | ${state.email || 'email unavailable'}`;
+      } else {
+        els.ctxRole.textContent = 'ADMIN';
+        els.sessionState.textContent = 'SIGNED OUT';
+        els.sessionState.className = 'terminal-badge';
+        els.sessionUser.textContent = 'No active JWT session.';
+      }
+      if (sessionWarningTimer) {
+        clearInterval(sessionWarningTimer);
+        sessionWarningTimer = null;
+      }
+      if (isAuthenticated) {
+        sessionWarningTimer = setInterval(updateSessionWarning, 60000);
+      }
+      updateSessionWarning();
+      flashStatus(els.sessionState);
+
+      if (isAuthenticated) {
+        enforceRoleAccess();
+      }
+    }
+
+    function showSection(sectionName) {
+      state.activeSection = sectionName;
+      document.querySelectorAll('.admin-section').forEach((section) => {
+        section.classList.toggle('hidden', section.id !== `section-${sectionName}`);
+      });
+      els.nav.querySelectorAll('[data-section]').forEach((button) => {
+        button.classList.toggle('active', button.dataset.section === sectionName);
+        if (button.dataset.section === sectionName) {
+          button.setAttribute('aria-current', 'page');
+        } else {
+          button.removeAttribute('aria-current');
+        }
+      });
+    }
+
+    function updateCandidateElectionOptions() {
+      if (!state.elections.length) {
+        els.candidateElection.innerHTML = '<option value="">No elections available</option>';
+        els.candidateSubmit.disabled = true;
+        setMessage(els.candidateMessage, 'Create an election first, then add candidates.', 'neutral');
+        return;
+      }
+
+      const options = ['<option value="">Select election</option>']
+        .concat(state.elections.map((item) => `<option value="${item.election_id}">#${item.election_id} ${item.title}</option>`));
+      els.candidateElection.innerHTML = options.join('');
+      els.candidateSubmit.disabled = false;
+      setMessage(els.candidateMessage, 'Select election and add candidate details.', 'neutral');
+    }
+
+    function statusRank(status) {
+      const value = String(status || '').toUpperCase();
+      if (value === 'DRAFT') return 1;
+      if (value === 'ACTIVE') return 2;
+      if (value === 'ENDED') return 3;
+      return 4;
+    }
+
+    function compareValues(a, b, key) {
+      if (key === 'id') {
+        return Number(a.election_id) - Number(b.election_id);
+      }
+      if (key === 'status') {
+        return statusRank(a.status) - statusRank(b.status);
+      }
+      return new Date(a.start_date).getTime() - new Date(b.start_date).getTime();
+    }
+
+    function filteredElections() {
+      const filtered = state.elections.filter((item) => {
+        const text = `${item.title || ''} ${item.description || ''}`.toLowerCase();
+        const textMatch = !state.electionSearch || text.includes(state.electionSearch);
+        const statusMatch = state.electionStatus === 'ALL' || String(item.status || '').toUpperCase() === state.electionStatus;
+        return textMatch && statusMatch;
+      });
+      const direction = state.electionSortDir === 'asc' ? 1 : -1;
+      filtered.sort((a, b) => compareValues(a, b, state.electionSortKey) * direction);
+      return filtered;
+    }
+
+    function updateSortHeadUi() {
+      els.electionSortHeads.forEach((head) => {
+        const active = head.dataset.sortKey === state.electionSortKey;
+        head.classList.toggle('active', active);
+        if (active) {
+          head.textContent = `${head.textContent.replace(/ ↑| ↓/g, '')} ${state.electionSortDir === 'asc' ? '↑' : '↓'}`;
+        } else {
+          head.textContent = head.textContent.replace(/ ↑| ↓/g, '');
+        }
+      });
+    }
+
+    function renderElectionPagination(totalRows) {
+      const totalPages = Math.max(1, Math.ceil(totalRows / state.electionPageSize));
+      if (state.electionPage > totalPages) {
+        state.electionPage = totalPages;
+      }
+
+      if (totalRows <= state.electionPageSize) {
+        els.electionPagination.classList.add('hidden');
+        els.electionPagination.innerHTML = '';
+        return;
+      }
+
+      const start = ((state.electionPage - 1) * state.electionPageSize) + 1;
+      const end = Math.min(totalRows, state.electionPage * state.electionPageSize);
+      els.electionPagination.classList.remove('hidden');
+      els.electionPagination.innerHTML = `
+        <span class="inline-message neutral">Showing ${start}-${end} of ${totalRows}</span>
+        <button class="btn btn-secondary btn-xs" type="button" data-page="prev" ${state.electionPage === 1 ? 'disabled' : ''}>Prev</button>
+        <span class="inline-message neutral">Page ${state.electionPage} / ${totalPages}</span>
+        <button class="btn btn-secondary btn-xs" type="button" data-page="next" ${state.electionPage === totalPages ? 'disabled' : ''}>Next</button>
+      `;
+
+      els.electionPagination.querySelectorAll('button[data-page]').forEach((button) => {
+        button.addEventListener('click', () => {
+          if (button.dataset.page === 'prev' && state.electionPage > 1) {
+            state.electionPage -= 1;
+          }
+          if (button.dataset.page === 'next' && state.electionPage < totalPages) {
+            state.electionPage += 1;
+          }
+          renderElections();
+        });
+      });
+    }
+
+    function renderElections() {
+      els.electionSkeleton.classList.add('hidden');
+      updateSortHeadUi();
+      const rows = filteredElections();
+      if (!rows.length) {
+        els.electionTableWrap.classList.add('hidden');
+        els.electionEmpty.classList.remove('hidden');
+        els.electionEmpty.innerHTML = '<strong>No matching elections</strong>Try adjusting filters or create a new election.';
+        renderElectionPagination(0);
+        updateCandidateElectionOptions();
+        return;
+      }
+
+      const startIndex = (state.electionPage - 1) * state.electionPageSize;
+      const pagedRows = rows.slice(startIndex, startIndex + state.electionPageSize);
+
+      els.electionTableWrap.classList.remove('hidden');
+      els.electionEmpty.classList.add('hidden');
+      els.electionBody.innerHTML = pagedRows.map((item) => {
+        let actionMarkup = '<span class="inline-message neutral">No action</span>';
+        if (item.status === 'DRAFT') {
+          actionMarkup = `<button class="btn btn-secondary btn-xs" type="button" data-status="ACTIVE" data-election-id="${item.election_id}">Activate</button>`;
+        }
+        if (item.status === 'ACTIVE') {
+          actionMarkup = `<button class="btn btn-danger btn-xs" type="button" data-status="ENDED" data-election-id="${item.election_id}">End</button>`;
+        }
+
+        return `
+          <tr>
+            <td class="mono">#${item.election_id}</td>
+            <td>
+              ${item.title}
+              <br>
+              <span class="section-subtitle">${item.description || 'No description provided.'}</span>
+            </td>
+            <td>${statusBadge(item.status)}</td>
+            <td>${formatDate(item.start_date)}<br>${formatDate(item.end_date)}</td>
+            <td><div class="inline-actions">${actionMarkup}</div></td>
+          </tr>
+        `;
+      }).join('');
+
+      els.electionBody.querySelectorAll('button[data-status]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          await updateElectionStatus(Number(button.dataset.electionId), button.dataset.status);
+        });
+      });
+
+      renderElectionPagination(rows.length);
+      updateCandidateElectionOptions();
+    }
+
+    function renderPendingRows() {
+      els.approvalSkeleton.classList.add('hidden');
+      const count = state.pendingRows.length;
+      els.pendingCount.textContent = String(count);
+      flashStatus(els.pendingCount);
+
+      if (!count) {
+        els.approvalTableWrap.classList.add('hidden');
+        els.approvalEmpty.classList.remove('hidden');
+        return;
+      }
+
+      els.approvalEmpty.classList.add('hidden');
+      els.approvalTableWrap.classList.remove('hidden');
+      els.approvalBody.innerHTML = state.pendingRows.map((row) => {
+        const pseudoEmail = row.user_email || `hash:${truncateHash(row.voter_hash)}`;
+        return `
+          <tr data-voter-row="${row.voter_id}">
+            <td class="mono">${pseudoEmail}</td>
+            <td>#${row.election_id}</td>
+            <td>${formatDate(row.registered_at)}</td>
+            <td>
+              <div class="inline-actions">
+                <button class="btn btn-approve btn-xs" type="button" data-approve="${row.voter_id}" data-election-id="${row.election_id}">Approve</button>
+                <button class="btn btn-danger btn-xs" type="button" data-reject="${row.voter_id}" data-election-id="${row.election_id}">Reject</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      els.approvalBody.querySelectorAll('button[data-approve], button[data-reject]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const voterId = Number(button.dataset.approve || button.dataset.reject);
+          const electionId = Number(button.dataset.electionId);
+          const status = button.dataset.approve ? 'APPROVED' : 'REJECTED';
+          await updateRegistration(voterId, electionId, status);
+        });
+      });
+    }
+
+    async function loadElections() {
+      if (!enforceRoleAccess()) {
+        return;
+      }
+      setMessage(els.electionMessage, 'Loading elections...', 'neutral');
+      els.electionSkeleton.classList.remove('hidden');
+      els.electionTableWrap.classList.add('hidden');
+      els.electionEmpty.classList.add('hidden');
+      try {
+        state.elections = await api('/elections');
+        state.electionPage = 1;
+        renderElections();
+        markLastSync();
+        setMessage(els.electionMessage, state.elections.length ? 'Elections loaded.' : 'No elections found.', 'success');
+      } catch (error) {
+        els.electionSkeleton.classList.add('hidden');
+        els.electionTableWrap.classList.add('hidden');
+        els.electionEmpty.classList.remove('hidden');
+        els.electionEmpty.innerHTML = `<strong>Unable to load elections</strong>${error.message}`;
+        setMessage(els.electionMessage, error.message, 'error');
+      }
+    }
+
+    async function updateElectionStatus(electionId, status) {
+      try {
+        if (status === 'ENDED' && !window.confirm(`End election #${electionId}?\nThis locks voting for this election and is intended to be final before result computation.`)) {
+          return;
+        }
+        setContextElection(electionId);
+        await api(`/elections/${electionId}/status`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status }),
+        });
+        setMessage(els.electionMessage, `Election #${electionId} set to ${status}.`, 'success');
+        await loadElections();
+      } catch (error) {
+        setMessage(els.electionMessage, error.message, 'error');
+      }
+    }
+
+    async function loadPendingRows() {
+      const electionId = Number(els.pendingElectionId.value);
+      if (!electionId) {
+        setMessage(els.approvalMessage, 'Election ID is required.', 'error');
+        return;
+      }
+
+      setContextElection(electionId);
+      setMessage(els.approvalMessage, 'Loading pending registrations...', 'neutral');
+      els.approvalSkeleton.classList.remove('hidden');
+      els.approvalTableWrap.classList.add('hidden');
+      els.approvalEmpty.classList.add('hidden');
+      try {
+        state.pendingRows = await api(`/voter/pending/${electionId}`);
+        els.approvalSkeleton.classList.add('hidden');
+        renderPendingRows();
+        setLastUpdated(els.approvalUpdatedAt);
+        markLastSync();
+        setMessage(els.approvalMessage, state.pendingRows.length ? 'Pending registrations loaded.' : 'No pending registrations found.', 'success');
+      } catch (error) {
+        els.approvalSkeleton.classList.add('hidden');
+        els.approvalTableWrap.classList.add('hidden');
+        els.approvalEmpty.classList.remove('hidden');
+        els.approvalEmpty.innerHTML = `<strong>Unable to load pending registrations</strong>${error.message}`;
+        setMessage(els.approvalMessage, error.message, 'error');
+      }
+    }
+
+    async function updateRegistration(voterId, electionId, status) {
+      try {
+        if (status === 'REJECTED' && !window.confirm(`Reject voter #${voterId} for election #${electionId}?\nThis permanently denies this registration request and will be recorded in audit logs.`)) {
+          return;
+        }
+
+        await api(`/voter/${voterId}/approve`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ election_id: electionId, status }),
+        });
+
+        state.pendingRows = state.pendingRows.filter((row) => Number(row.voter_id) !== voterId);
+        renderPendingRows();
+        setLastUpdated(els.approvalUpdatedAt);
+        markLastSync();
+        setMessage(els.approvalMessage, `Voter #${voterId} ${status.toLowerCase()}.`, 'success');
+      } catch (error) {
+        setMessage(els.approvalMessage, error.message, 'error');
+      }
+    }
+
+    function renderResultsChart(result) {
+      if (!result.results || !result.results.length) {
+        els.resultsChart.classList.add('hidden');
+        els.resultsEmpty.classList.remove('hidden');
+        els.resultsEmpty.innerHTML = '<strong>No vote data</strong>There are no votes to graph for this election.';
+        return;
+      }
+
+      const rows = result.results.map((row) => {
+        const width = Math.max(2, Math.min(100, Number(row.percentage || 0)));
+        return `
+          <div class="result-row">
+            <div class="result-label">${row.full_name}</div>
+            <div class="result-bar-track">
+              <div class="result-bar-fill" style="width:${width}%"></div>
+            </div>
+            <div class="result-value">${row.vote_count} votes • ${row.percentage}%</div>
+          </div>
+        `;
+      }).join('');
+
+      els.resultsEmpty.classList.add('hidden');
+      els.resultsChart.classList.remove('hidden');
+      els.resultsChart.innerHTML = `
+        <div class="section-head">
+          <div class="section-kicker">${result.election_title}</div>
+          <h3 class="section-title">Total Votes: ${result.total_votes}</h3>
+        </div>
+        <div class="results-list">${rows}</div>
+      `;
+      setLastUpdated(els.resultsUpdatedAt);
+    }
+
+    async function login(email, password) {
+      const result = await api('/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+
+      state.token = result.token;
+      state.email = email;
+      localStorage.setItem(tokenKey, state.token);
+      localStorage.setItem(emailKey, state.email);
+
+      syncAuthUi();
+      if (!hasRequiredRole()) {
+        const role = currentRole() || 'voter';
+        clearSessionState();
+        syncAuthUi();
+        throw new Error(`Signed in as ${role.toUpperCase()}. Admin Dashboard requires ADMIN role.`);
+      }
+      await loadElections();
+      markLastSync();
+      return result;
+    }
+
+    async function logout() {
+      if (!state.token) return;
+
+      try {
+        await api('/auth/logout', { method: 'POST' });
+      } catch (error) {
+        setMessage(els.loginMessage, error.message, 'error');
+      } finally {
+        clearSessionState();
+        syncAuthUi();
+        els.ctxLastSync.textContent = '--';
+      }
+    }
+
+    els.loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!validateEmail(els.loginEmail.value)) {
+        setMessage(els.loginMessage, 'Enter a valid email address.', 'error');
+        els.loginEmail.focus();
+        return;
+      }
+      if (!validatePassword(els.loginPassword.value)) {
+        setMessage(els.loginMessage, 'Password must be at least 6 characters.', 'error');
+        els.loginPassword.focus();
+        return;
+      }
+
+      setMessage(els.loginMessage, 'Signing in...', 'neutral');
+      try {
+        await login(els.loginEmail.value.trim(), els.loginPassword.value);
+        setMessage(els.loginMessage, 'Login successful.', 'success');
+      } catch (error) {
+        setMessage(els.loginMessage, error.message, 'error');
+      }
+    });
+
+    els.logoutButton.addEventListener('click', logout);
+    els.reloginButton.addEventListener('click', async () => {
+      await logout();
+      els.loginEmail.focus();
+    });
+    els.refreshElections.addEventListener('click', loadElections);
+
+    els.toggleCreateElection.addEventListener('click', () => {
+      els.createElectionPanel.classList.toggle('hidden');
+    });
+
+    els.createElectionForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      if (!els.electionTitle.value.trim()) {
+        setMessage(els.createElectionMessage, 'Election title is required.', 'error');
+        els.electionTitle.focus();
+        return;
+      }
+      if (!els.startDate.value || !els.endDate.value) {
+        setMessage(els.createElectionMessage, 'Start and end dates are required.', 'error');
+        return;
+      }
+      if (new Date(els.startDate.value) > new Date(els.endDate.value)) {
+        setMessage(els.createElectionMessage, 'End date must be on or after start date.', 'error');
+        return;
+      }
+
+      setMessage(els.createElectionMessage, 'Creating election...', 'neutral');
+      try {
+        const result = await api('/elections', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: els.electionTitle.value.trim(),
+            description: els.electionDescription.value.trim(),
+            start_date: toMysqlDatetime(els.startDate.value, 'start'),
+            end_date: toMysqlDatetime(els.endDate.value, 'end'),
+          }),
+        });
+
+        setMessage(els.createElectionMessage, `Election #${result.election_id} created.`, 'success');
+        setContextElection(result.election_id);
+        els.createElectionForm.reset();
+        await loadElections();
+        markLastSync();
+      } catch (error) {
+        setMessage(els.createElectionMessage, error.message, 'error');
+      }
+    });
+
+    els.candidateForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      if (!els.candidateName.value.trim()) {
+        setMessage(els.candidateMessage, 'Candidate name is required.', 'error');
+        els.candidateName.focus();
+        return;
+      }
+
+      const electionId = Number(els.candidateElection.value);
+      if (!electionId) {
+        setMessage(els.candidateMessage, 'Select an election before adding a candidate.', 'error');
+        return;
+      }
+
+      setContextElection(electionId);
+      setMessage(els.candidateMessage, 'Adding candidate...', 'neutral');
+      try {
+        const result = await api(`/elections/${electionId}/candidates`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            full_name: els.candidateName.value.trim(),
+            party_affiliation: els.candidateParty.value.trim(),
+            bio: els.candidateBio.value.trim(),
+            photo_url: els.candidatePhoto.value.trim(),
+          }),
+        });
+
+        setMessage(els.candidateMessage, `Candidate #${result.candidate_id} added.`, 'success');
+        els.candidateForm.reset();
+        markLastSync();
+      } catch (error) {
+        setMessage(els.candidateMessage, error.message, 'error');
+      }
+    });
+
+    els.loadPending.addEventListener('click', loadPendingRows);
+    els.pendingElectionId.addEventListener('input', () => {
+      setContextElection(Number(els.pendingElectionId.value) || null);
+    });
+    els.resultsElectionId.addEventListener('input', () => {
+      setContextElection(Number(els.resultsElectionId.value) || null);
+    });
+
+    els.resultsForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const electionId = Number(els.resultsElectionId.value);
+      if (!electionId) {
+        setMessage(els.resultsMessage, 'Enter a valid election ID.', 'error');
+        return;
+      }
+
+      setContextElection(electionId);
+      setMessage(els.resultsMessage, 'Computing results...', 'neutral');
+      try {
+        const result = await api(`/results/${electionId}`);
+        setMessage(els.resultsMessage, 'Results computed.', 'success');
+        renderResultsChart(result);
+        markLastSync();
+      } catch (error) {
+        setMessage(els.resultsMessage, error.message, 'error');
+      }
+    });
+
+    els.adminVerifyCheck.addEventListener('click', async () => {
+      await handleVoteTokenAction('CHECK');
+    });
+    els.adminMarkVerified.addEventListener('click', async () => {
+      await handleVoteTokenAction('VERIFIED');
+    });
+    els.adminMarkInvalid.addEventListener('click', async () => {
+      await handleVoteTokenAction('INVALID');
+    });
+
+    els.nav.querySelectorAll('[data-section]').forEach((button) => {
+      button.addEventListener('click', () => showSection(button.dataset.section));
+    });
+
+    els.electionSortHeads.forEach((head) => {
+      head.addEventListener('click', () => {
+        const key = head.dataset.sortKey;
+        if (state.electionSortKey === key) {
+          state.electionSortDir = state.electionSortDir === 'asc' ? 'desc' : 'asc';
+        } else {
+          state.electionSortKey = key;
+          state.electionSortDir = 'asc';
+        }
+        state.electionPage = 1;
+        renderElections();
+      });
+    });
+
+    els.electionStatusTabs.querySelectorAll('[data-status]').forEach((button) => {
+      button.addEventListener('click', () => {
+        state.electionStatus = button.dataset.status;
+        state.electionPage = 1;
+        els.electionStatusTabs.querySelectorAll('[data-status]').forEach((node) => {
+          node.classList.toggle('active', node.dataset.status === state.electionStatus);
+        });
+        renderElections();
+      });
+    });
+
+    els.electionSearch.addEventListener('input', () => {
+      state.electionSearch = els.electionSearch.value.trim().toLowerCase();
+      state.electionPage = 1;
+      renderElections();
+    });
+
+    els.electionPageSize.addEventListener('change', () => {
+      state.electionPageSize = Number(els.electionPageSize.value) || 10;
+      state.electionPage = 1;
+      renderElections();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      const tag = String(event.target?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+        return;
+      }
+      if (!event.altKey) return;
+      const key = event.key.toLowerCase();
+      if (key === 'r') {
+        event.preventDefault();
+        els.refreshElections.click();
+      }
+      if (key === 'n') {
+        event.preventDefault();
+        els.toggleCreateElection.click();
+      }
+      if (key === 'p') {
+        event.preventDefault();
+        els.loadPending.click();
+      }
+      if (key === 'l' && !els.logoutButton.classList.contains('hidden')) {
+        event.preventDefault();
+        els.logoutButton.click();
+      }
+    });
+
+    document.querySelectorAll('.inline-message').forEach((node) => {
+      node.setAttribute('aria-live', 'polite');
+    });
+
+    setupSidebarToggle();
+    setupInlineValidation();
+    syncAuthUi();
+    showSection('elections');
+    updateSortHeadUi();
+    setContextElection(null);
+
+    if (state.token && state.user !== null && hasRequiredRole()) {
+      loadElections();
+    }
+  </script>
+</body>
+
+</html>

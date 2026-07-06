@@ -1,0 +1,9 @@
+# Environment
+.env
+
+# Dependencies
+node_modules/
+
+# macOS metadata
+.DS_Store
+**/.DS_Store

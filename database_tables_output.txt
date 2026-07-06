@@ -1,0 +1,94 @@
+===== USER =====
+
+===== AUDIT_LOG =====
++--------+---------+----------------+--------------+-----------+----------------------+-------------------------------------------+-----------+------------------+---------------------+
+| log_id | user_id | action_type    | table_name   | record_id | old_values           | new_values                                | user_role | ip_address       | created_at          |
++--------+---------+----------------+--------------+-----------+----------------------+-------------------------------------------+-----------+------------------+---------------------+
+|      1 |       1 | UPDATE         | ELECTION     |         1 | {"status": "DRAFT"}  | {"status": "ACTIVE"}                      | admin     | NULL             | 2026-04-13 11:50:04 |
+|      2 |       1 | VOTER_APPROVED | REGISTRATION |         1 | NULL                 | {"status": "APPROVED", "election_id": 1}  | admin     | ::1              | 2026-04-13 11:50:04 |
+|      3 |       2 | INSERT         | VOTES        |         1 | NULL                 | {"voter_id": 1, "election_id": 1}         | voter     | NULL             | 2026-04-13 11:50:04 |
+|      4 |       1 | UPDATE         | ELECTION     |         1 | {"status": "ACTIVE"} | {"status": "ENDED"}                       | admin     | NULL             | 2026-04-13 11:50:04 |
+|      5 |       1 | UPDATE         | ELECTION     |         2 | {"status": "DRAFT"}  | {"status": "ACTIVE"}                      | admin     | NULL             | 2026-04-13 11:59:01 |
+|      6 |       1 | VOTER_APPROVED | REGISTRATION |         2 | NULL                 | {"status": "APPROVED", "election_id": 2}  | admin     | ::1              | 2026-04-13 11:59:01 |
+|      7 |       3 | INSERT         | VOTES        |         2 | NULL                 | {"voter_id": 2, "election_id": 2}         | voter     | NULL             | 2026-04-13 11:59:01 |
+|      8 |       1 | UPDATE         | ELECTION     |         2 | {"status": "ACTIVE"} | {"status": "ENDED"}                       | admin     | NULL             | 2026-04-13 11:59:01 |
+|      9 |       1 | UPDATE         | ELECTION     |         3 | {"status": "DRAFT"}  | {"status": "ACTIVE"}                      | admin     | NULL             | 2026-04-13 12:06:37 |
+|     10 |       1 | VOTER_APPROVED | REGISTRATION |         3 | NULL                 | {"status": "APPROVED", "election_id": 3}  | admin     | ::1              | 2026-04-13 12:06:37 |
+|     11 |       4 | INSERT         | VOTES        |         3 | NULL                 | {"voter_id": 3, "election_id": 3}         | voter     | NULL             | 2026-04-13 12:06:37 |
+|     12 |       1 | UPDATE         | ELECTION     |         3 | {"status": "ACTIVE"} | {"status": "ENDED"}                       | admin     | NULL             | 2026-04-13 12:06:37 |
+|     13 |       1 | UPDATE         | ELECTION     |         4 | {"status": "DRAFT"}  | {"status": "ACTIVE"}                      | admin     | NULL             | 2026-04-13 12:09:55 |
+|     14 |       1 | VOTER_APPROVED | REGISTRATION |         4 | NULL                 | {"status": "APPROVED", "election_id": 4}  | admin     | ::1              | 2026-04-13 12:09:55 |
+|     15 |       5 | INSERT         | VOTES        |         4 | NULL                 | {"voter_id": 4, "election_id": 4}         | voter     | NULL             | 2026-04-13 12:09:55 |
+|     16 |       1 | UPDATE         | ELECTION     |         4 | {"status": "ACTIVE"} | {"status": "ENDED"}                       | admin     | NULL             | 2026-04-13 12:09:55 |
+|     17 |       1 | VOTER_APPROVED | REGISTRATION |         5 | NULL                 | {"status": "APPROVED", "election_id": 5}  | admin     | ::1              | 2026-04-13 20:27:56 |
+|     18 |       9 | INSERT         | VOTES        |         5 | NULL                 | {"voter_id": 5, "election_id": 5}         | voter     | NULL             | 2026-04-13 20:28:45 |
+|     19 |       1 | VOTER_APPROVED | REGISTRATION |         6 | NULL                 | {"status": "APPROVED", "election_id": 5}  | admin     | ::1              | 2026-04-13 20:40:22 |
+|     20 |       9 | INSERT         | VOTES        |         6 | NULL                 | {"voter_id": 6, "election_id": 5}         | voter     | NULL             | 2026-04-13 20:40:26 |
+|     21 |       1 | UPDATE         | ELECTION     |         6 | {"status": "DRAFT"}  | {"status": "ACTIVE"}                      | admin     | ::1              | 2026-04-14 23:55:02 |
+|     22 |       1 | VOTER_APPROVED | REGISTRATION |         7 | NULL                 | {"status": "APPROVED", "election_id": 6}  | admin     | ::1              | 2026-04-14 23:55:02 |
+|     23 |      13 | INSERT         | VOTES        |         7 | NULL                 | {"voter_id": 7, "election_id": 6}         | voter     | ::1              | 2026-04-14 23:55:02 |
+|     24 |       1 | UPDATE         | ELECTION     |         6 | {"status": "ACTIVE"} | {"status": "ENDED"}                       | admin     | ::1              | 2026-04-14 23:55:02 |
+|     25 |       1 | UPDATE         | ELECTION     |         7 | {"status": "DRAFT"}  | {"status": "ACTIVE"}                      | admin     | ::1              | 2026-04-14 23:57:41 |
+|     26 |       1 | VOTER_APPROVED | REGISTRATION |         8 | NULL                 | {"status": "APPROVED", "election_id": 7}  | admin     | ::1              | 2026-04-14 23:57:41 |
+|     27 |      15 | INSERT         | VOTES        |         8 | NULL                 | {"voter_id": 8, "election_id": 7}         | voter     | ::1              | 2026-04-14 23:57:41 |
+|     28 |       1 | UPDATE         | ELECTION     |         7 | {"status": "ACTIVE"} | {"status": "ENDED"}                       | admin     | ::1              | 2026-04-14 23:57:41 |
+|     29 |       1 | UPDATE         | ELECTION     |         8 | {"status": "DRAFT"}  | {"status": "ACTIVE"}                      | admin     | ::ffff:127.0.0.1 | 2026-04-15 00:04:10 |
+|     30 |       1 | VOTER_APPROVED | REGISTRATION |         9 | NULL                 | {"status": "APPROVED", "election_id": 8}  | admin     | ::ffff:127.0.0.1 | 2026-04-15 00:04:10 |
+|     31 |       1 | VOTER_APPROVED | REGISTRATION |        10 | NULL                 | {"status": "APPROVED", "election_id": 8}  | admin     | ::ffff:127.0.0.1 | 2026-04-15 00:04:10 |
+|     32 |       1 | VOTER_APPROVED | REGISTRATION |        11 | NULL                 | {"status": "APPROVED", "election_id": 8}  | admin     | ::ffff:127.0.0.1 | 2026-04-15 00:04:10 |
+|     33 |      17 | INSERT         | VOTES        |         9 | NULL                 | {"voter_id": 9, "election_id": 8}         | voter     | ::ffff:127.0.0.1 | 2026-04-15 00:04:10 |
+|     34 |      18 | INSERT         | VOTES        |        10 | NULL                 | {"voter_id": 10, "election_id": 8}        | voter     | ::ffff:127.0.0.1 | 2026-04-15 00:04:10 |
+|     35 |       1 | UPDATE         | ELECTION     |         9 | {"status": "DRAFT"}  | {"status": "ACTIVE"}                      | admin     | ::ffff:127.0.0.1 | 2026-04-15 00:04:10 |
+|     36 |       1 | VOTER_APPROVED | REGISTRATION |         9 | NULL                 | {"status": "APPROVED", "election_id": 9}  | admin     | ::ffff:127.0.0.1 | 2026-04-15 00:04:10 |
+|     37 |      17 | INSERT         | VOTES        |        11 | NULL                 | {"voter_id": 9, "election_id": 9}         | voter     | ::ffff:127.0.0.1 | 2026-04-15 00:04:11 |
+|     38 |       1 | VOTER_APPROVED | REGISTRATION |        10 | NULL                 | {"status": "APPROVED", "election_id": 9}  | admin     | ::ffff:127.0.0.1 | 2026-04-15 00:04:11 |
+|     39 |      18 | INSERT         | VOTES        |        12 | NULL                 | {"voter_id": 10, "election_id": 9}        | voter     | ::ffff:127.0.0.1 | 2026-04-15 00:04:11 |
+|     40 |       1 | VOTER_APPROVED | REGISTRATION |        11 | NULL                 | {"status": "APPROVED", "election_id": 9}  | admin     | ::ffff:127.0.0.1 | 2026-04-15 00:04:11 |
+|     41 |      19 | INSERT         | VOTES        |        13 | NULL                 | {"voter_id": 11, "election_id": 9}        | voter     | ::ffff:127.0.0.1 | 2026-04-15 00:04:11 |
+|     42 |       1 | VOTER_APPROVED | REGISTRATION |        12 | NULL                 | {"status": "APPROVED", "election_id": 9}  | admin     | ::ffff:127.0.0.1 | 2026-04-15 00:04:11 |
+|     43 |      20 | INSERT         | VOTES        |        14 | NULL                 | {"voter_id": 12, "election_id": 9}        | voter     | ::ffff:127.0.0.1 | 2026-04-15 00:04:11 |
+|     44 |       1 | VOTER_APPROVED | REGISTRATION |        13 | NULL                 | {"status": "APPROVED", "election_id": 9}  | admin     | ::ffff:127.0.0.1 | 2026-04-15 00:04:11 |
+|     45 |      21 | INSERT         | VOTES        |        15 | NULL                 | {"voter_id": 13, "election_id": 9}        | voter     | ::ffff:127.0.0.1 | 2026-04-15 00:04:11 |
+|     46 |       1 | UPDATE         | ELECTION     |         9 | {"status": "ACTIVE"} | {"status": "ENDED"}                       | admin     | ::ffff:127.0.0.1 | 2026-04-15 00:04:11 |
+|     47 |       1 | UPDATE         | ELECTION     |        10 | {"status": "DRAFT"}  | {"status": "ACTIVE"}                      | admin     | ::1              | 2026-04-15 00:12:36 |
+|     48 |       1 | VOTER_APPROVED | REGISTRATION |        14 | NULL                 | {"status": "APPROVED", "election_id": 10} | admin     | ::1              | 2026-04-15 00:12:36 |
+|     49 |      22 | INSERT         | VOTES        |        16 | NULL                 | {"voter_id": 14, "election_id": 10}       | voter     | ::1              | 2026-04-15 00:12:36 |
+|     50 |       1 | UPDATE         | ELECTION     |        10 | {"status": "ACTIVE"} | {"status": "ENDED"}                       | admin     | ::1              | 2026-04-15 00:12:36 |
+--------+---------+----------------+--------------+-----------+----------------------+-------------------------------------------+-----------+------------------+---------------------+
+
+===== CANDIDATE =====
++--------------+-------------+-----------------+--------------------------+----------------------------------------------------------------------------------------------------------------------------------------+-----------+
+| candidate_id | election_id | full_name       | party_affiliation        | bio                                                                                                                                    | photo_url |
++--------------+-------------+-----------------+--------------------------+----------------------------------------------------------------------------------------------------------------------------------------+-----------+
+|            1 |           1 | Rithvick        | Independent              | NULL                                                                                                                                   | NULL      |
+|            2 |           1 | Shreyas         | Independent              | NULL                                                                                                                                   | NULL      |
+|            3 |           2 | Rithvick        | Independent              | NULL                                                                                                                                   | NULL      |
+|            4 |           2 | Shreyas         | Independent              | NULL                                                                                                                                   | NULL      |
+|            5 |           3 | Rithvick        | Independent              | NULL                                                                                                                                   | NULL      |
+|            6 |           3 | Shreyas         | Independent              | NULL                                                                                                                                   | NULL      |
+|            7 |           4 | Rithvick        | Independent              | NULL                                                                                                                                   | NULL      |
+|            8 |           4 | Shreyas         | Independent              | NULL                                                                                                                                   | NULL      |
+|            9 |           5 | Karthik         | Campus Forward           | Focuses on modernizing labs, extending library hours, and improving internship readiness programs for all departments.                 | NULL      |
+|           10 |           5 | Nithya          | Student Voice            | Plans to strengthen student grievance redressal, increase mentorship circles, and organize inclusive cultural and technical festivals. | NULL      |
+|           11 |           5 | Surya           | Green Campus             | Advocates eco-friendly campus policies including waste segregation, solar study zones, and water-saving awareness drives.              | NULL      |
+|           12 |           5 | Meena           | Academic First           | Prioritizes academic support with peer tutoring cells, exam preparation workshops, and transparent internal assessment feedback.       | NULL      |
+|           13 |           5 | Vignesh         | Unity Alliance           | Promotes inter-club collaboration, sports accessibility, and better communication between administration and student communities.      | NULL      |
+|           14 |           5 | Rithvik         | CSE IEE club             | For CSE student ,by CSE student ,for CSE student                                                                                       | NULL      |
+|           15 |           6 | Rithvick        | Independent              | NULL                                                                                                                                   | NULL      |
+|           16 |           6 | Shreyas         | Independent              | NULL                                                                                                                                   | NULL      |
+|           17 |           7 | Rithvick        | Independent              | NULL                                                                                                                                   | NULL      |
+|           18 |           7 | Shreyas         | Independent              | NULL                                                                                                                                   | NULL      |
+|           19 |           8 | Aarav           | Unity Panel              | Contestant for Student President, CSE 3rd Year.                                                                                        | NULL      |
+|           20 |           8 | Meera           | Progress Collective      | Contestant for Student President, ECE 3rd Year.                                                                                        | NULL      |
+|           21 |           8 | Rohan           | Campus Voice             | Contestant for General Secretary, Mechanical 2nd Year.                                                                                 | NULL      |
+|           22 |           9 | Kavya           | Academic Reform Front    | Contestant for Library Committee Chair, IT 4th Year.                                                                                   | NULL      |
+|           23 |           9 | Ishaan          | Student Service Alliance | Contestant for Library Committee Chair, Civil 4th Year.                                                                                | NULL      |
+|           24 |           9 | Pooja           | Independent              | Contestant for Library Committee Chair, BBA 3rd Year.                                                                                  | NULL      |
+|           25 |          10 | Rithvick        | Independent              | NULL                                                                                                                                   | NULL      |
+|           26 |          10 | Shreyas         | Independent              | NULL                                                                                                                                   | NULL      |
+--------------+-------------+-----------------+--------------------------+----------------------------------------------------------------------------------------------------------------------------------------+-----------+
+
+===== CANDIDATE_MEDIA =====
+
+===== ELECTION =====
+... (file continued)

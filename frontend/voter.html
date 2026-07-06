@@ -1,0 +1,1348 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voter Dashboard</title>
+  <link rel="stylesheet" href="/shared.css">
+  <style>
+    :root {
+      --accent: #00c96b;
+      --accent-rgb: 0 201 107;
+    }
+  </style>
+  <script>
+    // Configure API endpoint for frontend connectivity
+    window.EV_BASE_URL = window.location.origin;
+  </script>
+</head>
+
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-monogram">EV</div>
+        <div>
+          <div class="brand-role">Voter</div>
+          <div class="brand-title">Participation Console</div>
+        </div>
+        <button id="sidebarToggle" class="sidebar-toggle" type="button" aria-expanded="false">Menu</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a class="nav-item active" href="/voter" aria-current="page">Voter Dashboard</a>
+        <a class="nav-item" href="/admin">Admin Dashboard</a>
+        <a class="nav-item" href="/auditor">Auditor Dashboard</a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div id="sessionState" class="terminal-badge">SIGNED OUT</div>
+        <div id="sessionUser" class="session-meta">No active JWT session.</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="main-inner stack">
+        <header class="page-header reveal" style="--delay:60ms">
+          <div>
+            <h1 class="page-title">Voter Operations</h1>
+            <p class="page-subtitle">Cast a vote, track registration approval, and verify your receipt token.</p>
+          </div>
+          <button id="logoutButton" class="btn btn-secondary hidden" type="button">Logout</button>
+        </header>
+
+        <div class="context-strip reveal" style="--delay:120ms">
+          <div class="ctx-item">
+            <span class="ctx-label">Role</span>
+            <span id="ctxRole" class="ctx-value">VOTER</span>
+          </div>
+          <div class="ctx-item">
+            <span class="ctx-label">Selected Election</span>
+            <span id="ctxElection" class="ctx-value">NONE</span>
+          </div>
+          <div class="ctx-item">
+            <span class="ctx-label">Last Sync</span>
+            <span id="ctxLastSync" class="ctx-value">--</span>
+          </div>
+        </div>
+
+        <div id="sessionWarning" class="session-warning hidden reveal" style="--delay:180ms">
+          <span id="sessionWarningText" class="session-warning-text">Session will expire soon.</span>
+          <button id="reloginButton" class="btn btn-secondary btn-xs" type="button">Re-Login</button>
+        </div>
+
+        <section class="login-only reveal" style="--delay:180ms">
+          <div class="panel stack accent-card voter-auth-shell">
+            <div class="section-head">
+              <div class="section-kicker">Authenticate</div>
+              <h2 class="section-title">Access Secure Voting</h2>
+              <p class="section-subtitle">Use your voter account or create one before entering the election flow.</p>
+            </div>
+
+            <div class="step-rail" aria-label="How voting works">
+              <article class="rail-step" data-step="01">
+                <span class="rail-node"></span>
+                <div class="rail-label">Authenticate</div>
+                <div class="rail-sub">Sign in or create account.</div>
+              </article>
+              <article class="rail-step" data-step="02">
+                <span class="rail-node"></span>
+                <div class="rail-label">Register Identity</div>
+                <div class="rail-sub">Submit NID hash for approval.</div>
+              </article>
+              <article class="rail-step" data-step="03">
+                <span class="rail-node"></span>
+                <div class="rail-label">Cast + Verify</div>
+                <div class="rail-sub">Vote once and verify receipt token.</div>
+              </article>
+            </div>
+
+            <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+              <button id="authModeLogin" class="auth-tab active" type="button">Sign In</button>
+              <button id="authModeRegister" class="auth-tab" type="button">Create Account</button>
+            </div>
+
+            <form id="loginForm" class="stack" autocomplete="off">
+              <div class="grid-2">
+                <div>
+                  <label for="loginEmail">Email Address</label>
+                  <input id="loginEmail" type="email" placeholder="voter@example.com" required>
+                </div>
+                <div>
+                  <label for="loginPassword">Password</label>
+                  <input id="loginPassword" type="password" placeholder="At least 6 characters" required>
+                </div>
+              </div>
+              <div class="inline-actions">
+                <button class="btn btn-primary" type="submit">Sign In</button>
+              </div>
+              <div id="loginMessage" class="inline-message neutral"></div>
+            </form>
+
+            <form id="signupForm" class="stack hidden" autocomplete="off">
+              <div class="grid-2">
+                <div>
+                  <label for="signupUsername">Username</label>
+                  <input id="signupUsername" type="text" placeholder="voter_username" required>
+                </div>
+                <div>
+                  <label for="signupEmail">Email Address</label>
+                  <input id="signupEmail" type="email" placeholder="voter@example.com" required>
+                </div>
+              </div>
+              <div class="grid-2">
+                <div>
+                  <label for="signupPassword">Password</label>
+                  <input id="signupPassword" type="password" placeholder="At least 6 characters" required>
+                </div>
+                <div>
+                  <label for="signupPasswordConfirm">Confirm Password</label>
+                  <input id="signupPasswordConfirm" type="password" placeholder="Repeat password" required>
+                </div>
+              </div>
+              <div class="inline-actions">
+                <button class="btn btn-primary" type="submit">Create Voter Account</button>
+              </div>
+              <div id="signupMessage" class="inline-message neutral"></div>
+            </form>
+          </div>
+        </section>
+
+        <section class="auth-only reveal" style="--delay:180ms">
+          <div class="panel stack accent-card">
+            <div class="section-head">
+              <div class="section-kicker">Workflow</div>
+              <h2 class="section-title">Voting Progress</h2>
+              <p id="flowStatusMessage" class="section-subtitle">Pick an election to begin.</p>
+            </div>
+
+            <div class="flow-stepper" aria-label="Voting progress">
+              <div class="flow-step current" data-flow-step="1">
+                <span class="flow-dot"></span>
+                <span class="flow-label">Pick Election</span>
+              </div>
+              <div class="flow-step" data-flow-step="2">
+                <span class="flow-dot"></span>
+                <span class="flow-label">Register</span>
+              </div>
+              <div class="flow-step" data-flow-step="3">
+                <span class="flow-dot"></span>
+                <span class="flow-label">Await Approval</span>
+              </div>
+              <div class="flow-step" data-flow-step="4">
+                <span class="flow-dot"></span>
+                <span class="flow-label">Cast Vote</span>
+              </div>
+            </div>
+
+            <div class="flow-panels">
+              <article class="flow-panel visible" data-step-panel="1">
+                <div class="panel stack accent-card">
+                  <div class="section-head">
+                    <div class="section-kicker">Step 01</div>
+                    <h3 class="section-title">Pick Active Election</h3>
+                    <p class="section-subtitle">Select one election to load candidates and proceed.</p>
+                  </div>
+                  <div class="inline-actions">
+                    <button id="refreshElections" class="btn btn-secondary" type="button">Refresh Elections</button>
+                  </div>
+                  <div id="electionsSkeleton" class="skeleton-block hidden">
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line"></div>
+                  </div>
+                  <div id="electionsEmpty" class="empty-state hidden">
+                    <strong>No active elections</strong>
+                    There are no ACTIVE elections available right now.
+                  </div>
+                  <div id="electionsWrap" class="table-shell hidden">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>ID</th>
+                          <th>Title</th>
+                          <th>Status</th>
+                          <th>Window</th>
+                          <th>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody id="electionsBody"></tbody>
+                    </table>
+                  </div>
+                  <div id="electionsMessage" class="inline-message neutral"></div>
+                </div>
+              </article>
+
+              <article class="flow-panel" data-step-panel="2">
+                <div class="panel stack accent-card">
+                  <div class="section-head">
+                    <div class="section-kicker">Step 02</div>
+                    <h3 class="section-title">Register for Election</h3>
+                    <p class="section-subtitle">Submit NID to generate voter hash and request approval.</p>
+                  </div>
+                  <form id="registerForm" class="stack">
+                    <div class="grid-2">
+                      <div>
+                        <label for="registerIdentity">NID Number</label>
+                        <input id="registerIdentity" type="text" placeholder="NID-100001" required>
+                      </div>
+                      <div>
+                        <label for="registerElection">Election</label>
+                        <select id="registerElection" required></select>
+                      </div>
+                    </div>
+                    <div class="inline-actions">
+                      <button class="btn btn-primary" type="submit">Submit Registration</button>
+                    </div>
+                    <div id="registerMessage" class="inline-message neutral"></div>
+                  </form>
+
+                  <div id="registerHashBox" class="receipt-terminal hidden">
+                    <div class="inline-actions">
+                      <button id="copyRegisterHash" class="btn btn-secondary btn-xs copy-chip" type="button">Copy
+                        Hash</button>
+                    </div>
+                    <div class="receipt-label">Voter Hash</div>
+                    <div id="registerHashValue" class="receipt-token mono"></div>
+                    <div class="receipt-status">Store this hash to check approval status.</div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="flow-panel" data-step-panel="3">
+                <div class="panel stack accent-card">
+                  <div class="section-head">
+                    <div class="section-kicker">Step 03</div>
+                    <h3 class="section-title">Await Approval</h3>
+                    <p class="section-subtitle">Check registration status for the selected election.</p>
+                  </div>
+                  <div class="grid-2">
+                    <div>
+                      <label for="approvalVoterHash">Voter Hash</label>
+                      <input id="approvalVoterHash" type="text" placeholder="Paste voter hash">
+                    </div>
+                    <div>
+                      <label for="approvalElectionId">Election</label>
+                      <select id="approvalElectionId"></select>
+                    </div>
+                  </div>
+                  <div class="inline-actions">
+                    <button id="checkApprovalButton" class="btn btn-secondary" type="button">Check Approval</button>
+                    <button id="proceedToVoteButton" class="btn btn-primary" type="button">Proceed to Cast Vote</button>
+                    <span id="approvalStatusBadge" class="status-badge status-pending">PENDING</span>
+                  </div>
+                  <div id="approvalStatusMessage" class="inline-message neutral">Approval status has not been checked
+                    yet.</div>
+                </div>
+              </article>
+
+              <article class="flow-panel" data-step-panel="4">
+                <div class="panel stack accent-card">
+                  <div class="section-head">
+                    <div class="section-kicker">Step 04</div>
+                    <h3 class="section-title">Cast Vote + Verify Receipt</h3>
+                    <p class="section-subtitle">Choose a candidate, cast your vote once, then verify receipt token.</p>
+                  </div>
+
+                  <div id="candidatesEmpty" class="empty-state">
+                    <strong>Select an election first</strong>
+                    Candidates will load once you choose an election.
+                  </div>
+                  <div id="candidatesSkeleton" class="skeleton-block hidden">
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line"></div>
+                  </div>
+
+                  <div id="candidateGrid" class="candidate-grid hidden"></div>
+
+                  <div id="voteActionRow" class="inline-actions hidden">
+                    <span id="voteSelectionState" class="inline-message neutral">Select a candidate to continue.</span>
+                    <button id="openVoteModalButton" class="btn btn-primary" type="button" disabled>Cast Vote</button>
+                  </div>
+
+                  <div id="voteMessage" class="inline-message neutral"></div>
+
+                  <div id="receiptBox" class="receipt-terminal hidden">
+                    <div class="inline-actions">
+                      <button id="copyVoteToken" class="btn btn-secondary btn-xs copy-chip" type="button">Copy
+                        Token</button>
+                      <button id="verifyNowButton" class="btn btn-secondary btn-xs" type="button">Verify Now</button>
+                    </div>
+                    <div class="receipt-label">VOTE RECEIPT TOKEN</div>
+                    <div id="receiptTokenValue" class="receipt-token mono"></div>
+                    <div class="receipt-status">Status: PENDING VERIFICATION</div>
+                  </div>
+
+                  <form id="verifyForm" class="stack spacer-top">
+                    <div>
+                      <label for="verifyToken">Vote Token</label>
+                      <input id="verifyToken" type="text" placeholder="Receipt token" required>
+                    </div>
+                    <div class="inline-actions">
+                      <button class="btn btn-secondary" type="submit">Verify Receipt</button>
+                    </div>
+                    <div id="verifyMessage" class="inline-message neutral"></div>
+                  </form>
+
+                  <div id="verifyResult" class="panel hidden"></div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="voteModalBackdrop" class="modal-backdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="voteModalTitle">
+      <h3 id="voteModalTitle" class="modal-title">Confirm Vote Submission</h3>
+      <p class="modal-note">Votes are immutable. Confirm candidate and election before submission.</p>
+      <div class="stack spacer-top">
+        <div class="grid-2">
+          <div>
+            <label>Candidate</label>
+            <div id="modalCandidateName"></div>
+          </div>
+          <div>
+            <label>Election</label>
+            <div id="modalElectionName"></div>
+          </div>
+        </div>
+        <div>
+          <label for="modalNid">NID Number</label>
+          <input id="modalNid" type="text" placeholder="NID-100001" required>
+        </div>
+        <div id="modalVoteMessage" class="inline-message neutral"></div>
+        <div class="modal-actions">
+          <button id="cancelVoteButton" class="btn btn-secondary" type="button">Cancel</button>
+          <button id="confirmVoteButton" class="btn btn-primary" type="button">Confirm Vote</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastHost" class="toast-host" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    const BASE_URL = (window.EV_BASE_URL || '').replace(/\/$/, '');
+    const API_BASE = `${BASE_URL}/api`;
+    const tokenKey = 'ev_token';
+    const legacyTokenKey = 'evoting_token';
+    const emailKey = 'ev_user_email';
+
+    const bootToken = localStorage.getItem(tokenKey) || localStorage.getItem(legacyTokenKey) || '';
+    if (bootToken && !localStorage.getItem(tokenKey)) {
+      localStorage.setItem(tokenKey, bootToken);
+    }
+    if (localStorage.getItem(legacyTokenKey)) {
+      localStorage.removeItem(legacyTokenKey);
+    }
+
+    const state = {
+      token: bootToken,
+      email: localStorage.getItem(emailKey) || '',
+      user: null,
+      elections: [],
+      candidates: [],
+      selectedElectionId: null,
+      selectedCandidateId: null,
+      lastVoteToken: '',
+      lastVoterHash: '',
+      flowStep: 1,
+    };
+    let sessionWarningTimer = null;
+    let lastToastSignature = '';
+    let lastToastAt = 0;
+
+    const els = {
+      sidebarToggle: document.getElementById('sidebarToggle'),
+      loginForm: document.getElementById('loginForm'),
+      loginEmail: document.getElementById('loginEmail'),
+      loginPassword: document.getElementById('loginPassword'),
+      loginMessage: document.getElementById('loginMessage'),
+      signupForm: document.getElementById('signupForm'),
+      signupUsername: document.getElementById('signupUsername'),
+      signupEmail: document.getElementById('signupEmail'),
+      signupPassword: document.getElementById('signupPassword'),
+      signupPasswordConfirm: document.getElementById('signupPasswordConfirm'),
+      signupMessage: document.getElementById('signupMessage'),
+      authModeLogin: document.getElementById('authModeLogin'),
+      authModeRegister: document.getElementById('authModeRegister'),
+      logoutButton: document.getElementById('logoutButton'),
+      reloginButton: document.getElementById('reloginButton'),
+      sessionState: document.getElementById('sessionState'),
+      sessionUser: document.getElementById('sessionUser'),
+      sessionWarning: document.getElementById('sessionWarning'),
+      sessionWarningText: document.getElementById('sessionWarningText'),
+      ctxRole: document.getElementById('ctxRole'),
+      ctxElection: document.getElementById('ctxElection'),
+      ctxLastSync: document.getElementById('ctxLastSync'),
+      toastHost: document.getElementById('toastHost'),
+      flowStatusMessage: document.getElementById('flowStatusMessage'),
+      refreshElections: document.getElementById('refreshElections'),
+      electionsSkeleton: document.getElementById('electionsSkeleton'),
+      electionsWrap: document.getElementById('electionsWrap'),
+      electionsBody: document.getElementById('electionsBody'),
+      electionsEmpty: document.getElementById('electionsEmpty'),
+      electionsMessage: document.getElementById('electionsMessage'),
+      registerForm: document.getElementById('registerForm'),
+      registerIdentity: document.getElementById('registerIdentity'),
+      registerElection: document.getElementById('registerElection'),
+      registerMessage: document.getElementById('registerMessage'),
+      registerHashBox: document.getElementById('registerHashBox'),
+      registerHashValue: document.getElementById('registerHashValue'),
+      copyRegisterHash: document.getElementById('copyRegisterHash'),
+      approvalVoterHash: document.getElementById('approvalVoterHash'),
+      approvalElectionId: document.getElementById('approvalElectionId'),
+      checkApprovalButton: document.getElementById('checkApprovalButton'),
+      proceedToVoteButton: document.getElementById('proceedToVoteButton'),
+      approvalStatusBadge: document.getElementById('approvalStatusBadge'),
+      approvalStatusMessage: document.getElementById('approvalStatusMessage'),
+      candidatesSkeleton: document.getElementById('candidatesSkeleton'),
+      candidatesEmpty: document.getElementById('candidatesEmpty'),
+      candidateGrid: document.getElementById('candidateGrid'),
+      voteActionRow: document.getElementById('voteActionRow'),
+      voteSelectionState: document.getElementById('voteSelectionState'),
+      openVoteModalButton: document.getElementById('openVoteModalButton'),
+      voteMessage: document.getElementById('voteMessage'),
+      receiptBox: document.getElementById('receiptBox'),
+      receiptTokenValue: document.getElementById('receiptTokenValue'),
+      verifyNowButton: document.getElementById('verifyNowButton'),
+      copyVoteToken: document.getElementById('copyVoteToken'),
+      verifyForm: document.getElementById('verifyForm'),
+      verifyToken: document.getElementById('verifyToken'),
+      verifyMessage: document.getElementById('verifyMessage'),
+      verifyResult: document.getElementById('verifyResult'),
+      voteModalBackdrop: document.getElementById('voteModalBackdrop'),
+      modalCandidateName: document.getElementById('modalCandidateName'),
+      modalElectionName: document.getElementById('modalElectionName'),
+      modalNid: document.getElementById('modalNid'),
+      modalVoteMessage: document.getElementById('modalVoteMessage'),
+      cancelVoteButton: document.getElementById('cancelVoteButton'),
+      confirmVoteButton: document.getElementById('confirmVoteButton'),
+    };
+
+    function parseJwt(token) {
+      try {
+        return JSON.parse(atob(token.split('.')[1]));
+      } catch {
+        return null;
+      }
+    }
+
+    function flashStatus(node) {
+      node.classList.remove('flash-status');
+      void node.offsetWidth;
+      node.classList.add('flash-status');
+    }
+
+    function showToast(text, tone = 'neutral') {
+      if (!text || !els.toastHost || tone === 'neutral') {
+        return;
+      }
+      const now = Date.now();
+      const signature = `${tone}:${String(text).trim()}`;
+      if (signature === lastToastSignature && (now - lastToastAt) < 2500) {
+        return;
+      }
+      lastToastSignature = signature;
+      lastToastAt = now;
+
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${tone}`;
+      toast.textContent = text;
+      els.toastHost.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add('show'));
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 180);
+      }, 2400);
+    }
+
+    function markLastSync() {
+      const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      els.ctxLastSync.textContent = stamp;
+    }
+
+    function setContextElection(electionId) {
+      if (!electionId) {
+        els.ctxElection.textContent = 'NONE';
+        return;
+      }
+      els.ctxElection.textContent = `#${Number(electionId)}`;
+    }
+
+    function setFieldHint(input, message, tone = '') {
+      if (!input) return;
+      let hint = input.nextElementSibling;
+      if (!hint || !hint.classList.contains('field-hint')) {
+        hint = document.createElement('div');
+        hint.className = 'field-hint';
+        input.insertAdjacentElement('afterend', hint);
+      }
+      hint.className = `field-hint${tone ? ` ${tone}` : ''}`;
+      hint.textContent = message || '';
+    }
+
+    function setupInlineValidation() {
+      const runEmailHint = () => {
+        const value = els.loginEmail.value.trim();
+        if (!value) {
+          setFieldHint(els.loginEmail, '');
+          return;
+        }
+        setFieldHint(els.loginEmail, validateEmail(value) ? '' : 'Email format looks invalid.', validateEmail(value) ? '' : 'error');
+      };
+      const runPasswordHint = () => {
+        const value = els.loginPassword.value;
+        if (!value) {
+          setFieldHint(els.loginPassword, '');
+          return;
+        }
+        setFieldHint(els.loginPassword, validatePassword(value) ? '' : 'Use at least 6 characters.', validatePassword(value) ? '' : 'error');
+      };
+      const runSignupEmailHint = () => {
+        const value = els.signupEmail.value.trim();
+        if (!value) {
+          setFieldHint(els.signupEmail, '');
+          return;
+        }
+        setFieldHint(els.signupEmail, validateEmail(value) ? '' : 'Email format looks invalid.', validateEmail(value) ? '' : 'error');
+      };
+      const runSignupPasswordHint = () => {
+        const value = els.signupPassword.value;
+        if (!value) {
+          setFieldHint(els.signupPassword, '');
+          return;
+        }
+        setFieldHint(els.signupPassword, validatePassword(value) ? '' : 'Use at least 6 characters.', validatePassword(value) ? '' : 'error');
+      };
+      const runPasswordMatchHint = () => {
+        if (!els.signupPasswordConfirm.value && !els.signupPassword.value) {
+          setFieldHint(els.signupPasswordConfirm, '');
+          return;
+        }
+        const ok = els.signupPassword.value === els.signupPasswordConfirm.value;
+        setFieldHint(els.signupPasswordConfirm, ok ? '' : 'Passwords must match.', ok ? '' : 'error');
+      };
+
+      els.loginEmail.addEventListener('input', runEmailHint);
+      els.loginEmail.addEventListener('blur', runEmailHint);
+      els.loginPassword.addEventListener('input', runPasswordHint);
+      els.loginPassword.addEventListener('blur', runPasswordHint);
+      els.signupEmail.addEventListener('input', runSignupEmailHint);
+      els.signupEmail.addEventListener('blur', runSignupEmailHint);
+      els.signupPassword.addEventListener('input', runSignupPasswordHint);
+      els.signupPassword.addEventListener('blur', runSignupPasswordHint);
+      els.signupPasswordConfirm.addEventListener('input', runPasswordMatchHint);
+      els.signupPasswordConfirm.addEventListener('blur', runPasswordMatchHint);
+    }
+
+    function setupSidebarToggle() {
+      if (!els.sidebarToggle) return;
+      const sidebar = document.querySelector('.sidebar');
+      const sync = () => {
+        const isMobile = window.matchMedia('(max-width: 900px)').matches;
+        if (!isMobile) {
+          sidebar.classList.add('open');
+          els.sidebarToggle.setAttribute('aria-expanded', 'true');
+          return;
+        }
+        if (!sidebar.classList.contains('open')) {
+          els.sidebarToggle.setAttribute('aria-expanded', 'false');
+        }
+      };
+      if (window.matchMedia('(max-width: 900px)').matches) {
+        sidebar.classList.remove('open');
+      } else {
+        sidebar.classList.add('open');
+      }
+      els.sidebarToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+        els.sidebarToggle.setAttribute('aria-expanded', sidebar.classList.contains('open') ? 'true' : 'false');
+      });
+      window.addEventListener('resize', sync);
+      sync();
+    }
+
+    function updateSessionWarning() {
+      if (!state.user || !state.user.exp) {
+        els.sessionWarning.classList.add('hidden');
+        return;
+      }
+      const msLeft = (Number(state.user.exp) * 1000) - Date.now();
+      if (msLeft <= 0) {
+        els.sessionWarningText.textContent = 'Session expired. Re-login to continue.';
+        els.sessionWarning.classList.remove('hidden');
+        return;
+      }
+      const minutes = Math.ceil(msLeft / 60000);
+      if (minutes <= 10) {
+        els.sessionWarningText.textContent = `Session expires in ${minutes} minute${minutes === 1 ? '' : 's'}. Re-login recommended.`;
+        els.sessionWarning.classList.remove('hidden');
+      } else {
+        els.sessionWarning.classList.add('hidden');
+      }
+    }
+
+    function clearSessionState() {
+      state.token = '';
+      state.user = null;
+      state.email = '';
+      state.elections = [];
+      state.candidates = [];
+      state.selectedElectionId = null;
+      state.selectedCandidateId = null;
+      state.lastVoteToken = '';
+      state.lastVoterHash = '';
+      localStorage.removeItem(tokenKey);
+      localStorage.removeItem(emailKey);
+      setContextElection(null);
+    }
+
+    function statusClass(status) {
+      const value = String(status || '').toUpperCase();
+      if (value === 'ACTIVE') return 'status-active';
+      if (value === 'DRAFT') return 'status-draft';
+      if (value === 'ENDED') return 'status-ended';
+      if (value === 'PENDING') return 'status-pending';
+      if (value === 'APPROVED' || value === 'VERIFIED' || value === 'VALID') return 'status-approved';
+      if (value === 'REJECTED' || value === 'INVALID' || value === 'TAMPERED') return 'status-rejected';
+      return 'status-neutral';
+    }
+
+    function statusBadge(status) {
+      const normalized = String(status || 'UNKNOWN').toUpperCase();
+      return `<span class="status-badge ${statusClass(normalized)}">${normalized}</span>`;
+    }
+
+    function setStatusBadge(node, status) {
+      node.className = `status-badge ${statusClass(status)}`;
+      node.textContent = String(status || 'UNKNOWN').toUpperCase();
+      flashStatus(node);
+    }
+
+    function headers(extra = {}) {
+      const result = { ...extra };
+      if (state.token) {
+        result.Authorization = `Bearer ${state.token}`;
+      }
+      return result;
+    }
+
+    async function api(path, options = {}) {
+      const response = await fetch(`${API_BASE}${path}`, {
+        ...options,
+        headers: { ...headers(), ...options.headers },
+      });
+
+      let data = null;
+      try {
+        data = await response.json();
+      } catch {
+        data = null;
+      }
+
+      if (!response.ok) {
+        if (response.status === 401 && state.token) {
+          clearSessionState();
+          syncAuthUi();
+        }
+        throw new Error(data?.error || data?.message || `Request failed with ${response.status}`);
+      }
+      return data;
+    }
+
+    function setMessage(node, text, tone = 'neutral') {
+      node.textContent = text || '';
+      node.className = `inline-message ${tone}`;
+      showToast(text, tone);
+    }
+
+    function validateUsername(value) {
+      return String(value || '').trim().length >= 3;
+    }
+
+    function validateEmail(value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim());
+    }
+
+    function validatePassword(value) {
+      return String(value || '').trim().length >= 6;
+    }
+
+    function formatDate(value) {
+      return value ? new Date(value).toLocaleString() : '—';
+    }
+
+    function truncateValue(value) {
+      if (!value) return '';
+      return value.length <= 24 ? value : `${value.slice(0, 16)}...${value.slice(-8)}`;
+    }
+
+    function selectedElection() {
+      return state.elections.find((item) => Number(item.election_id) === Number(state.selectedElectionId)) || null;
+    }
+
+    function selectedCandidate() {
+      return state.candidates.find((item) => Number(item.candidate_id) === Number(state.selectedCandidateId)) || null;
+    }
+
+    function syncAuthUi() {
+      state.user = state.token ? parseJwt(state.token) : null;
+      const isAuthenticated = Boolean(state.user);
+      document.body.classList.toggle('authenticated', isAuthenticated);
+      els.logoutButton.classList.toggle('hidden', !isAuthenticated);
+
+      if (isAuthenticated) {
+        const role = String(state.user.role || 'voter').toUpperCase();
+        els.ctxRole.textContent = role;
+        els.sessionState.textContent = 'SESSION ACTIVE';
+        els.sessionState.className = 'terminal-badge active';
+        els.sessionUser.textContent = `${role} | ${state.email || 'email unavailable'}`;
+      } else {
+        els.ctxRole.textContent = 'VOTER';
+        els.sessionState.textContent = 'SIGNED OUT';
+        els.sessionState.className = 'terminal-badge';
+        els.sessionUser.textContent = 'No active JWT session.';
+      }
+      if (sessionWarningTimer) {
+        clearInterval(sessionWarningTimer);
+        sessionWarningTimer = null;
+      }
+      if (isAuthenticated) {
+        sessionWarningTimer = setInterval(updateSessionWarning, 60000);
+      }
+      updateSessionWarning();
+      flashStatus(els.sessionState);
+    }
+
+    function setAuthMode(mode) {
+      const registerMode = mode === 'register';
+      els.authModeLogin.classList.toggle('active', !registerMode);
+      els.authModeRegister.classList.toggle('active', registerMode);
+      els.loginForm.classList.toggle('hidden', registerMode);
+      els.signupForm.classList.toggle('hidden', !registerMode);
+    }
+
+    function setFlowStep(step, message) {
+      const nextStep = Math.max(1, Math.min(4, Number(step) || 1));
+      state.flowStep = nextStep;
+
+      document.querySelectorAll('[data-flow-step]').forEach((node) => {
+        const nodeStep = Number(node.dataset.flowStep);
+        node.classList.remove('complete', 'current');
+        if (nodeStep < nextStep) {
+          node.classList.add('complete');
+        } else if (nodeStep === nextStep) {
+          node.classList.add('current');
+        }
+      });
+
+      document.querySelectorAll('[data-step-panel]').forEach((panel) => {
+        const panelStep = Number(panel.dataset.stepPanel);
+        panel.classList.toggle('visible', panelStep <= nextStep);
+      });
+
+      if (message) {
+        els.flowStatusMessage.textContent = message;
+      }
+    }
+
+    function updateElectionDropdowns() {
+      const options = ['<option value="">Select election</option>']
+        .concat(state.elections.map((item) => `<option value="${item.election_id}">#${item.election_id} ${item.title}</option>`));
+      const html = options.join('');
+      els.registerElection.innerHTML = html;
+      els.approvalElectionId.innerHTML = html;
+
+      if (state.selectedElectionId) {
+        els.registerElection.value = String(state.selectedElectionId);
+        els.approvalElectionId.value = String(state.selectedElectionId);
+      }
+      setContextElection(state.selectedElectionId);
+    }
+
+    function resetCandidates() {
+      state.candidates = [];
+      state.selectedCandidateId = null;
+      els.candidateGrid.innerHTML = '';
+      els.candidateGrid.classList.add('hidden');
+      els.candidatesEmpty.classList.remove('hidden');
+      els.voteActionRow.classList.add('hidden');
+      els.openVoteModalButton.disabled = true;
+      els.voteSelectionState.textContent = 'Select a candidate to continue.';
+    }
+
+    function renderElections() {
+      if (!state.elections.length) {
+        els.electionsWrap.classList.add('hidden');
+        els.electionsEmpty.classList.remove('hidden');
+        updateElectionDropdowns();
+        resetCandidates();
+        return;
+      }
+
+      els.electionsWrap.classList.remove('hidden');
+      els.electionsEmpty.classList.add('hidden');
+      els.electionsBody.innerHTML = state.elections.map((item) => {
+        const selected = Number(item.election_id) === Number(state.selectedElectionId);
+        const windowLabel = `${formatDate(item.start_date)} → ${formatDate(item.end_date)}`;
+        return `
+          <tr>
+            <td class="mono">#${item.election_id}</td>
+            <td>${item.title}<br><span class="section-subtitle">${item.description || 'No description provided.'}</span></td>
+            <td>${statusBadge(item.status)}</td>
+            <td>${windowLabel}</td>
+            <td>
+              <button class="btn ${selected ? 'btn-primary' : 'btn-secondary'} btn-xs" type="button" data-election-id="${item.election_id}">
+                ${selected ? 'Selected' : 'Select'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      els.electionsBody.querySelectorAll('button[data-election-id]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const electionId = Number(button.dataset.electionId);
+          state.selectedElectionId = electionId;
+          setFlowStep(2, 'Register your identity for the selected election.');
+          updateElectionDropdowns();
+          await loadCandidates(electionId);
+          renderElections();
+        });
+      });
+
+      updateElectionDropdowns();
+    }
+
+    function renderCandidates() {
+      if (!state.candidates.length) {
+        els.candidateGrid.classList.add('hidden');
+        els.candidatesEmpty.classList.remove('hidden');
+        els.candidatesEmpty.innerHTML = '<strong>No candidates found</strong>This election has no candidates yet.';
+        els.voteActionRow.classList.add('hidden');
+        return;
+      }
+
+      els.candidateGrid.classList.remove('hidden');
+      els.candidatesEmpty.classList.add('hidden');
+      els.voteActionRow.classList.remove('hidden');
+
+      els.candidateGrid.innerHTML = state.candidates.map((item) => {
+        const selected = Number(item.candidate_id) === Number(state.selectedCandidateId);
+        return `
+          <article class="candidate-card ${selected ? 'selected' : ''}">
+            <h3 class="candidate-name">${item.full_name}</h3>
+            <p class="candidate-party">${item.party_affiliation || 'Independent'}</p>
+            <p class="candidate-bio">${item.bio || 'No bio available.'}</p>
+            <div class="candidate-actions">
+              <button class="btn ${selected ? 'btn-primary' : 'btn-secondary'} btn-xs" type="button" data-select-candidate="${item.candidate_id}">
+                ${selected ? 'Selected' : 'Select Candidate'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      els.candidateGrid.querySelectorAll('button[data-select-candidate]').forEach((button) => {
+        button.addEventListener('click', () => {
+          state.selectedCandidateId = Number(button.dataset.selectCandidate);
+          const candidate = selectedCandidate();
+          els.openVoteModalButton.disabled = !candidate;
+          els.voteSelectionState.textContent = candidate ? `${candidate.full_name} selected.` : 'Select a candidate to continue.';
+          if (candidate) {
+            setFlowStep(4, 'Candidate selected. Confirm and cast your vote.');
+          }
+          renderCandidates();
+        });
+      });
+
+      const candidate = selectedCandidate();
+      els.openVoteModalButton.disabled = !candidate;
+      els.voteSelectionState.textContent = candidate ? `${candidate.full_name} selected.` : 'Select a candidate to continue.';
+    }
+
+    async function loadElections() {
+      setMessage(els.electionsMessage, 'Loading active elections...', 'neutral');
+      els.electionsSkeleton.classList.remove('hidden');
+      els.electionsWrap.classList.add('hidden');
+      els.electionsEmpty.classList.add('hidden');
+
+      try {
+        state.elections = await api('/elections/active');
+        els.electionsSkeleton.classList.add('hidden');
+        renderElections();
+        markLastSync();
+        setMessage(els.electionsMessage, state.elections.length ? 'Active elections loaded.' : 'No active elections found.', 'success');
+      } catch (error) {
+        els.electionsSkeleton.classList.add('hidden');
+        els.electionsWrap.classList.add('hidden');
+        els.electionsEmpty.classList.remove('hidden');
+        els.electionsEmpty.innerHTML = `<strong>Unable to load elections</strong>${error.message}`;
+        setMessage(els.electionsMessage, error.message, 'error');
+      }
+    }
+
+    async function loadCandidates(electionId) {
+      setMessage(els.voteMessage, 'Loading candidates...', 'neutral');
+      els.candidatesSkeleton.classList.remove('hidden');
+      els.candidateGrid.classList.add('hidden');
+      els.candidatesEmpty.classList.add('hidden');
+      try {
+        state.candidates = await api(`/elections/${electionId}/candidates`);
+        els.candidatesSkeleton.classList.add('hidden');
+        renderCandidates();
+        markLastSync();
+        setMessage(els.voteMessage, state.candidates.length ? 'Candidates loaded.' : 'No candidates for this election.', 'neutral');
+      } catch (error) {
+        els.candidatesSkeleton.classList.add('hidden');
+        resetCandidates();
+        els.candidatesEmpty.innerHTML = `<strong>Unable to load candidates</strong>${error.message}`;
+        setMessage(els.voteMessage, error.message, 'error');
+      }
+    }
+
+    function openVoteModal() {
+      const election = selectedElection();
+      const candidate = selectedCandidate();
+      if (!election || !candidate) {
+        return;
+      }
+      els.modalCandidateName.textContent = candidate.full_name;
+      els.modalElectionName.textContent = election.title;
+      els.modalNid.value = '';
+      setMessage(els.modalVoteMessage, '', 'neutral');
+      els.voteModalBackdrop.classList.add('open');
+      els.voteModalBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeVoteModal() {
+      els.voteModalBackdrop.classList.remove('open');
+      els.voteModalBackdrop.setAttribute('aria-hidden', 'true');
+    }
+
+    async function submitVoteFromModal() {
+      const election = selectedElection();
+      const candidate = selectedCandidate();
+      if (!election || !candidate) return;
+
+      const identity = els.modalNid.value.trim();
+      if (!identity) {
+        setMessage(els.modalVoteMessage, 'NID number is required.', 'error');
+        return;
+      }
+
+      els.confirmVoteButton.disabled = true;
+      setMessage(els.modalVoteMessage, 'Recording your vote...', 'neutral');
+
+      try {
+        const result = await api('/vote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            identity,
+            election_id: election.election_id,
+            candidate_id: candidate.candidate_id,
+          }),
+        });
+
+        state.lastVoteToken = result.vote_token;
+        els.receiptTokenValue.textContent = result.vote_token;
+        els.verifyToken.value = result.vote_token;
+        els.receiptBox.classList.remove('hidden');
+        setFlowStep(4, 'Vote recorded. Verify your receipt token next.');
+        markLastSync();
+        setMessage(els.voteMessage, 'Vote recorded successfully.', 'success');
+        closeVoteModal();
+      } catch (error) {
+        setMessage(els.modalVoteMessage, error.message, 'error');
+      } finally {
+        els.confirmVoteButton.disabled = false;
+      }
+    }
+
+    async function checkApprovalStatus() {
+      const voterHash = els.approvalVoterHash.value.trim();
+      const electionId = Number(els.approvalElectionId.value);
+
+      if (!voterHash) {
+        setMessage(els.approvalStatusMessage, 'Voter hash is required to check approval.', 'error');
+        return;
+      }
+      if (!electionId) {
+        setMessage(els.approvalStatusMessage, 'Select an election first.', 'error');
+        return;
+      }
+
+      setContextElection(electionId);
+      setMessage(els.approvalStatusMessage, 'Checking registration status...', 'neutral');
+      try {
+        const result = await api(`/voter/status/${encodeURIComponent(voterHash)}?election_id=${electionId}`);
+        const registrationStatus = String(result.registration_status || 'PENDING').toUpperCase();
+        setStatusBadge(els.approvalStatusBadge, registrationStatus);
+        markLastSync();
+
+        if (result.has_voted) {
+          setMessage(els.approvalStatusMessage, 'This voter has already cast a vote for this election.', 'warning');
+          setFlowStep(4, 'Vote already recorded for this election.');
+          return;
+        }
+
+        if (registrationStatus === 'APPROVED') {
+          setMessage(els.approvalStatusMessage, `Approved on ${formatDate(result.registered_at)}. You can cast your vote now.`, 'success');
+          setFlowStep(4, 'Registration approved. Cast your vote.');
+        } else if (registrationStatus === 'REJECTED') {
+          setMessage(els.approvalStatusMessage, 'Registration was rejected. Re-register with valid information.', 'error');
+        } else {
+          setMessage(els.approvalStatusMessage, 'Registration is still pending approval.', 'warning');
+          setFlowStep(3, 'Registration pending approval.');
+        }
+      } catch (error) {
+        setMessage(els.approvalStatusMessage, error.message, 'error');
+      }
+    }
+
+    async function login(email, password) {
+      const result = await api('/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+
+      state.token = result.token;
+      state.email = email;
+      localStorage.setItem(tokenKey, state.token);
+      localStorage.setItem(emailKey, state.email);
+
+      syncAuthUi();
+      await loadElections();
+      setFlowStep(1, 'Pick an election to begin.');
+      markLastSync();
+      return result;
+    }
+
+    async function logout() {
+      if (!state.token) {
+        return;
+      }
+
+      try {
+        await api('/auth/logout', { method: 'POST' });
+      } catch (error) {
+        setMessage(els.loginMessage, error.message, 'error');
+      } finally {
+        clearSessionState();
+        syncAuthUi();
+        setFlowStep(1, 'Pick an election to begin.');
+        resetCandidates();
+        els.ctxLastSync.textContent = '--';
+      }
+    }
+
+    els.loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!validateEmail(els.loginEmail.value)) {
+        setMessage(els.loginMessage, 'Enter a valid email address.', 'error');
+        els.loginEmail.focus();
+        return;
+      }
+      if (!validatePassword(els.loginPassword.value)) {
+        setMessage(els.loginMessage, 'Password must be at least 6 characters.', 'error');
+        els.loginPassword.focus();
+        return;
+      }
+
+      setMessage(els.loginMessage, 'Signing in...', 'neutral');
+      try {
+        await login(els.loginEmail.value.trim(), els.loginPassword.value);
+        setMessage(els.loginMessage, 'Login successful.', 'success');
+      } catch (error) {
+        const rawMessage = String(error?.message || 'Login failed');
+        const normalized = rawMessage.toLowerCase();
+        const friendlyMessage = normalized.includes('invalid email or password')
+          ? 'Invalid email or password. Use Create Account if this is your first login.'
+          : rawMessage;
+        setMessage(els.loginMessage, friendlyMessage, 'error');
+      }
+    });
+
+    els.signupForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      if (!validateUsername(els.signupUsername.value)) {
+        setMessage(els.signupMessage, 'Username must be at least 3 characters.', 'error');
+        els.signupUsername.focus();
+        return;
+      }
+      if (!validateEmail(els.signupEmail.value)) {
+        setMessage(els.signupMessage, 'Enter a valid email address.', 'error');
+        els.signupEmail.focus();
+        return;
+      }
+      if (!validatePassword(els.signupPassword.value)) {
+        setMessage(els.signupMessage, 'Password must be at least 6 characters.', 'error');
+        els.signupPassword.focus();
+        return;
+      }
+      if (els.signupPassword.value !== els.signupPasswordConfirm.value) {
+        setMessage(els.signupMessage, 'Passwords do not match.', 'error');
+        els.signupPasswordConfirm.focus();
+        return;
+      }
+
+      setMessage(els.signupMessage, 'Creating voter account...', 'neutral');
+      try {
+        await api('/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: els.signupUsername.value.trim(),
+            email: els.signupEmail.value.trim(),
+            password: els.signupPassword.value,
+          }),
+        });
+        setMessage(els.signupMessage, 'Account created. Sign in to continue.', 'success');
+        els.loginEmail.value = els.signupEmail.value.trim();
+        els.signupForm.reset();
+        setAuthMode('login');
+      } catch (error) {
+        setMessage(els.signupMessage, error.message, 'error');
+      }
+    });
+
+    els.refreshElections.addEventListener('click', loadElections);
+
+    els.registerForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      if (!els.registerIdentity.value.trim()) {
+        setMessage(els.registerMessage, 'NID number is required.', 'error');
+        els.registerIdentity.focus();
+        return;
+      }
+      if (!Number(els.registerElection.value)) {
+        setMessage(els.registerMessage, 'Select an election.', 'error');
+        els.registerElection.focus();
+        return;
+      }
+
+      setMessage(els.registerMessage, 'Submitting registration...', 'neutral');
+      els.registerHashBox.classList.add('hidden');
+
+      try {
+        const result = await api('/voter/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            identity: els.registerIdentity.value.trim(),
+            election_id: Number(els.registerElection.value),
+          }),
+        });
+
+        state.lastVoterHash = result.voter_hash;
+        els.registerHashValue.textContent = result.voter_hash;
+        els.approvalVoterHash.value = result.voter_hash;
+        els.approvalElectionId.value = els.registerElection.value;
+        state.selectedElectionId = Number(els.registerElection.value);
+        setContextElection(state.selectedElectionId);
+        els.registerHashBox.classList.remove('hidden');
+        setStatusBadge(els.approvalStatusBadge, 'PENDING');
+        markLastSync();
+        setMessage(els.registerMessage, 'Registration submitted. Awaiting approval.', 'success');
+        setFlowStep(3, 'Registration submitted. Await approval, then cast vote.');
+      } catch (error) {
+        setMessage(els.registerMessage, error.message, 'error');
+      }
+    });
+
+    els.verifyForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const token = els.verifyToken.value.trim();
+      if (!token) {
+        setMessage(els.verifyMessage, 'Vote token is required.', 'error');
+        els.verifyToken.focus();
+        return;
+      }
+
+      setMessage(els.verifyMessage, 'Verifying receipt...', 'neutral');
+      els.verifyResult.classList.add('hidden');
+
+      try {
+        const result = await api(`/verify/${encodeURIComponent(token)}`);
+        const status = String(result.verification_status || 'PENDING').toUpperCase();
+
+        els.verifyResult.classList.remove('hidden');
+        els.verifyResult.innerHTML = `
+          <div class="section-head">
+            <div class="section-kicker">Verification</div>
+            <h3 class="section-title">Receipt Status</h3>
+          </div>
+          <div class="grid-3">
+            <div>
+              <label>Election</label>
+              <div>${result.election_name || '—'}</div>
+            </div>
+            <div>
+              <label>Vote Time</label>
+              <div>${formatDate(result.vote_time)}</div>
+            </div>
+            <div>
+              <label>Status</label>
+              <div>${statusBadge(status)}</div>
+            </div>
+          </div>
+        `;
+        markLastSync();
+        setMessage(els.verifyMessage, 'Receipt verified.', 'success');
+      } catch (error) {
+        setMessage(els.verifyMessage, error.message, 'error');
+      }
+    });
+
+    els.copyVoteToken.addEventListener('click', async () => {
+      const token = state.lastVoteToken || els.verifyToken.value.trim();
+      if (!token) return;
+      await navigator.clipboard.writeText(token);
+      els.copyVoteToken.textContent = 'Copied';
+      setTimeout(() => {
+        els.copyVoteToken.textContent = 'Copy Token';
+      }, 1000);
+    });
+
+    els.copyRegisterHash.addEventListener('click', async () => {
+      const hash = state.lastVoterHash || els.registerHashValue.textContent;
+      if (!hash) return;
+      await navigator.clipboard.writeText(hash);
+      els.copyRegisterHash.textContent = 'Copied';
+      setTimeout(() => {
+        els.copyRegisterHash.textContent = 'Copy Hash';
+      }, 1000);
+    });
+
+    els.verifyNowButton.addEventListener('click', () => {
+      if (!state.lastVoteToken) {
+        setMessage(els.verifyMessage, 'No receipt token is available yet.', 'error');
+        return;
+      }
+      els.verifyToken.value = state.lastVoteToken;
+      els.verifyForm.requestSubmit();
+    });
+
+    els.openVoteModalButton.addEventListener('click', openVoteModal);
+    els.cancelVoteButton.addEventListener('click', closeVoteModal);
+    els.confirmVoteButton.addEventListener('click', submitVoteFromModal);
+
+    els.voteModalBackdrop.addEventListener('click', (event) => {
+      if (event.target === els.voteModalBackdrop) {
+        closeVoteModal();
+      }
+    });
+
+    els.checkApprovalButton.addEventListener('click', checkApprovalStatus);
+    els.proceedToVoteButton.addEventListener('click', () => {
+      if (Number(els.approvalElectionId.value)) {
+        state.selectedElectionId = Number(els.approvalElectionId.value);
+        setContextElection(state.selectedElectionId);
+      }
+      setFlowStep(4, 'Proceeding to vote. Ensure your registration is approved.');
+    });
+
+    els.approvalElectionId.addEventListener('change', () => {
+      setContextElection(Number(els.approvalElectionId.value) || null);
+    });
+    els.registerElection.addEventListener('change', () => {
+      setContextElection(Number(els.registerElection.value) || null);
+    });
+
+    els.authModeLogin.addEventListener('click', () => setAuthMode('login'));
+    els.authModeRegister.addEventListener('click', () => setAuthMode('register'));
+    els.logoutButton.addEventListener('click', logout);
+    els.reloginButton.addEventListener('click', async () => {
+      await logout();
+      setAuthMode('login');
+      els.loginEmail.focus();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      const tag = String(event.target?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+        return;
+      }
+      if (!event.altKey) return;
+      const key = event.key.toLowerCase();
+      if (key === 'r') {
+        event.preventDefault();
+        els.refreshElections.click();
+      }
+      if (key === 'v') {
+        event.preventDefault();
+        els.verifyNowButton.click();
+      }
+      if (key === 'l' && !els.logoutButton.classList.contains('hidden')) {
+        event.preventDefault();
+        els.logoutButton.click();
+      }
+    });
+
+    document.querySelectorAll('.inline-message').forEach((node) => {
+      node.setAttribute('aria-live', 'polite');
+    });
+
+    setupSidebarToggle();
+    setupInlineValidation();
+    syncAuthUi();
+    setAuthMode('login');
+    setFlowStep(1, 'Pick an election to begin.');
+
+    if (state.token && state.user !== null) {
+      loadElections();
+    }
+  </script>
+</body>
+
+</html>

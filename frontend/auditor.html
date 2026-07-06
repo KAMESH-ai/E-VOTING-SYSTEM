@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auditor Dashboard</title>
+  <link rel="stylesheet" href="/shared.css">
+  <style>
+    :root {
+      --accent: #4f7fe8;
+      --accent-rgb: 79 127 232;
+    }
+  </style>
+  <script>
+    // Configure API endpoint for frontend connectivity
+    window.EV_BASE_URL = window.location.origin;
+  </script>
+</head>
+
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-monogram">EV</div>
+        <div>
+          <div class="brand-role">Auditor</div>
+          <div class="brand-title">Integrity Console</div>
+        </div>
+        <button id="sidebarToggle" class="sidebar-toggle" type="button" aria-expanded="false">Menu</button>
+      </div>
+
+      <nav id="auditorSectionNav" class="sidebar-nav auth-only">
+        <button class="nav-item active" data-section="logs" type="button" aria-current="page">Audit Timeline</button>
+        <button class="nav-item" data-section="chain" type="button">Chain Verification</button>
+      </nav>
+
+      <nav class="sidebar-nav login-only">
+        <a class="nav-item" href="/voter">Voter Dashboard</a>
+        <a class="nav-item" href="/admin">Admin Dashboard</a>
+        <a class="nav-item active" href="/auditor" aria-current="page">Auditor Dashboard</a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div id="sessionState" class="terminal-badge">SIGNED OUT</div>
+        <div id="sessionUser" class="session-meta">No active JWT session.</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="main-inner stack">
+        <header class="page-header reveal" style="--delay:60ms">
+          <div>
+            <h1 class="page-title">Audit + Verification</h1>
+            <p class="page-subtitle">Inspect immutable logs and verify election hash-chain integrity.</p>
+          </div>
+          <button id="logoutButton" class="btn btn-secondary hidden" type="button">Logout</button>
+        </header>
+
+        <div class="context-strip reveal" style="--delay:120ms">
+          <div class="ctx-item">
+            <span class="ctx-label">Role</span>
+            <span id="ctxRole" class="ctx-value">AUDITOR</span>
+          </div>
+          <div class="ctx-item">
+            <span class="ctx-label">Focused Election</span>
+            <span id="ctxElection" class="ctx-value">NONE</span>
+          </div>
+          <div class="ctx-item">
+            <span class="ctx-label">Last Sync</span>
+            <span id="ctxLastSync" class="ctx-value">--</span>
+          </div>
+        </div>
+
+        <div id="sessionWarning" class="session-warning hidden reveal" style="--delay:180ms">
+          <span id="sessionWarningText" class="session-warning-text">Session will expire soon.</span>
+          <button id="reloginButton" class="btn btn-secondary btn-xs" type="button">Re-Login</button>
+        </div>
+
+        <section class="login-only reveal" style="--delay:180ms">
+          <div class="panel stack accent-card">
+            <div class="section-head">
+              <div class="section-kicker">Authentication</div>
+              <h2 class="section-title">Auditor Sign In</h2>
+              <p class="section-subtitle">Authenticate to inspect system logs and run cryptographic checks.</p>
+            </div>
+            <form id="loginForm" class="stack" autocomplete="off">
+              <div class="grid-2">
+                <div>
+                  <label for="loginEmail">Email Address</label>
+                  <input id="loginEmail" type="email" placeholder="auditor@example.com" required>
+                </div>
+                <div>
+                  <label for="loginPassword">Password</label>
+                  <input id="loginPassword" type="password" placeholder="Password" required>
+                </div>
+              </div>
+              <div class="inline-actions">
+                <button class="btn btn-primary" type="submit">Sign In</button>
+              </div>
+              <div id="loginMessage" class="inline-message neutral"></div>
+            </form>
+          </div>
+        </section>
+
+        <section class="auth-only stack reveal" style="--delay:180ms">
+          <div id="section-logs" class="auditor-section">
+            <div class="panel stack accent-card">
+              <div class="section-head">
+                <div class="section-kicker">Audit Log</div>
+                <h2 class="section-title">System Timeline</h2>
+                <p class="section-subtitle">Chronological events with actor context and before/after metadata.</p>
+              </div>
+              <div id="logsUpdatedAt" class="last-updated">Last Updated: --</div>
+
+              <div class="filter-inline">
+                <div>
+                  <label for="logsSearch">Actor</label>
+                  <input id="logsSearch" type="search" placeholder="username or user id">
+                </div>
+                <div>
+                  <label for="logsActionFilter">Action Type</label>
+                  <select id="logsActionFilter">
+                    <option value="ALL">All</option>
+                    <option value="INSERT">INSERT</option>
+                    <option value="UPDATE">UPDATE</option>
+                    <option value="DELETE">DELETE</option>
+                    <option value="LOGIN">LOGIN</option>
+                    <option value="LOGOUT">LOGOUT</option>
+                    <option value="VERIFY">VERIFY</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="logsDateFrom">Date From</label>
+                  <input id="logsDateFrom" type="date">
+                </div>
+                <div>
+                  <label for="logsDateTo">Date To</label>
+                  <input id="logsDateTo" type="date">
+                </div>
+              </div>
+
+              <div class="inline-actions">
+                <button id="refreshLogs" class="btn btn-secondary" type="button">Refresh Logs</button>
+                <label for="logsSortKey" class="section-kicker">Sort</label>
+                <select id="logsSortKey" style="max-width:130px">
+                  <option value="date" selected>Date</option>
+                  <option value="id">ID</option>
+                  <option value="status">Status</option>
+                </select>
+                <button id="logsSortDir" class="btn btn-secondary btn-xs" type="button">DESC</button>
+                <label for="logsPageSize" class="section-kicker">Rows</label>
+                <select id="logsPageSize" style="max-width:100px">
+                  <option value="10" selected>10</option>
+                  <option value="20">20</option>
+                  <option value="50">50</option>
+                </select>
+              </div>
+
+              <div id="logsSkeleton" class="skeleton-block hidden">
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line"></div>
+              </div>
+
+              <div id="logsEmpty" class="empty-state hidden">
+                <strong>No logs found</strong>
+                Audit entries matching your filters will appear here.
+              </div>
+
+              <div id="logsTimeline" class="audit-timeline"></div>
+              <div id="logsPagination" class="inline-actions hidden"></div>
+              <div id="logsMessage" class="inline-message neutral"></div>
+            </div>
+          </div>
+
+          <div id="section-chain" class="auditor-section hidden">
+            <div class="panel stack accent-card">
+              <div class="section-head">
+                <div class="section-kicker">Chain Verification</div>
+                <h2 class="section-title">Election Integrity</h2>
+                <p class="section-subtitle">Verify chained vote hashes and inspect tampering signals.</p>
+              </div>
+
+              <form id="chainForm" class="stack">
+                <div class="grid-2">
+                  <div>
+                    <label for="chainElectionId">Election ID</label>
+                    <input id="chainElectionId" type="number" min="1" placeholder="1" required>
+                  </div>
+                  <div>
+                    <label>&nbsp;</label>
+                    <button class="btn btn-primary" type="submit">RUN CHAIN VERIFICATION</button>
+                  </div>
+                </div>
+                <div id="chainMessage" class="inline-message neutral"></div>
+              </form>
+
+              <div id="chainResult" class="integrity-panel hidden"></div>
+
+              <div class="stats-row" id="chainStats">
+                <div class="stat-box">
+                  <div id="statTotalVotes" class="stat-number">0</div>
+                  <div class="stat-label">Total Votes</div>
+                </div>
+                <div class="stat-box">
+                  <div id="statVerified" class="stat-number">0</div>
+                  <div class="stat-label">Verified</div>
+                </div>
+                <div class="stat-box">
+                  <div id="statFlagged" class="stat-number">0</div>
+                  <div class="stat-label">Flagged</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="toastHost" class="toast-host" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    const BASE_URL = (window.EV_BASE_URL || '').replace(/\/$/, '');
+    const API_BASE = `${BASE_URL}/api`;
+    const tokenKey = 'ev_token';
+    const legacyTokenKey = 'evoting_token';
+    const emailKey = 'ev_user_email';
+
+    const bootToken = localStorage.getItem(tokenKey) || localStorage.getItem(legacyTokenKey) || '';
+    if (bootToken && !localStorage.getItem(tokenKey)) {
+      localStorage.setItem(tokenKey, bootToken);
+    }
+    if (localStorage.getItem(legacyTokenKey)) {
+      localStorage.removeItem(legacyTokenKey);
+    }
+
+    const state = {
+      token: bootToken,
+      email: localStorage.getItem(emailKey) || '',
+      user: null,
+      logs: [],
+      logsSearch: '',
+      logsAction: 'ALL',
+      logsDateFrom: '',
+      logsDateTo: '',
+      logsPage: 1,
+      logsPageSize: 10,
+      logsSortKey: 'date',
+      logsSortDir: 'desc',
+      activeSection: 'logs',
+      stats: {
+        totalVotes: 0,
+        verified: 0,
+        flagged: 0,
+      },
+    };
+    let sessionWarningTimer = null;
+    let roleHandled = false;
+    const REQUIRED_ROLE = 'auditor';
+
+    const els = {
+      sidebarToggle: document.getElementById('sidebarToggle'),
+      loginForm: document.getElementById('loginForm'),
+      loginEmail: document.getElementById('loginEmail'),
+      loginPassword: document.getElementById('loginPassword'),
+      loginMessage: document.getElementById('loginMessage'),
+      logoutButton: document.getElementById('logoutButton'),
+      reloginButton: document.getElementById('reloginButton'),
+      sessionState: document.getElementById('sessionState'),
+      sessionUser: document.getElementById('sessionUser'),
+      sessionWarning: document.getElementById('sessionWarning'),
+      sessionWarningText: document.getElementById('sessionWarningText'),
+      ctxRole: document.getElementById('ctxRole'),
+      ctxElection: document.getElementById('ctxElection'),
+      ctxLastSync: document.getElementById('ctxLastSync'),
+      toastHost: document.getElementById('toastHost'),
+      nav: document.getElementById('auditorSectionNav'),
+      refreshLogs: document.getElementById('refreshLogs'),
+      logsSortKey: document.getElementById('logsSortKey'),
+      logsSortDir: document.getElementById('logsSortDir'),
+      logsSearch: document.getElementById('logsSearch'),
+      logsActionFilter: document.getElementById('logsActionFilter'),
+      logsDateFrom: document.getElementById('logsDateFrom'),
+      logsDateTo: document.getElementById('logsDateTo'),
+      logsPageSize: document.getElementById('logsPageSize'),
+      logsSkeleton: document.getElementById('logsSkeleton'),
+      logsUpdatedAt: document.getElementById('logsUpdatedAt'),
+      logsTimeline: document.getElementById('logsTimeline'),
+      logsEmpty: document.getElementById('logsEmpty'),
+      logsPagination: document.getElementById('logsPagination'),
+      logsMessage: document.getElementById('logsMessage'),
+      chainForm: document.getElementById('chainForm'),
+      chainElectionId: document.getElementById('chainElectionId'),
+      chainMessage: document.getElementById('chainMessage'),
+      chainResult: document.getElementById('chainResult'),
+      statTotalVotes: document.getElementById('statTotalVotes'),
+      statVerified: document.getElementById('statVerified'),
+      statFlagged: document.getElementById('statFlagged'),
+    };
+
+    function parseJwt(token) {
+      try {
+        return JSON.parse(atob(token.split('.')[1]));
+      } catch {
+        return null;
+      }
+    }
+
+    function flashStatus(node) {
+      node.classList.remove('flash-status');
+      void node.offsetWidth;
+      node.classList.add('flash-status');
+    }
+
+    function showToast(text, tone = 'neutral') {
+      if (!text || !els.toastHost || tone === 'neutral') {
+        return;
+      }
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${tone}`;
+      toast.textContent = text;
+      els.toastHost.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add('show'));
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 180);
+      }, 2400);
+    }
+
+    function markLastSync() {
+      els.ctxLastSync.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function setContextElection(electionId) {
+      if (!electionId) {
+        els.ctxElection.textContent = 'NONE';
+        return;
+      }
+      els.ctxElection.textContent = `#${Number(electionId)}`;
+    }
+
+    function setLastUpdated(node) {
+      if (!node) return;
+      node.textContent = `Last Updated: ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+    }
+
+    function setFieldHint(input, message, tone = '') {
+      if (!input) return;
+      let hint = input.nextElementSibling;
+      if (!hint || !hint.classList.contains('field-hint')) {
+        hint = document.createElement('div');
+        hint.className = 'field-hint';
+        input.insertAdjacentElement('afterend', hint);
+      }
+      hint.className = `field-hint${tone ? ` ${tone}` : ''}`;
+      hint.textContent = message || '';
+    }
+
+    function setupInlineValidation() {
+      const runEmailHint = () => {
+        const value = els.loginEmail.value.trim();
+        if (!value) {
+          setFieldHint(els.loginEmail, '');
+          return;
+        }
+        const ok = validateEmail(value);
+        setFieldHint(els.loginEmail, ok ? '' : 'Email format looks invalid.', ok ? '' : 'error');
+      };
+      const runPasswordHint = () => {
+        const value = els.loginPassword.value;
+        if (!value) {
+          setFieldHint(els.loginPassword, '');
+          return;
+        }
+        const ok = validatePassword(value);
+        setFieldHint(els.loginPassword, ok ? '' : 'Use at least 6 characters.', ok ? '' : 'error');
+      };
+      const runElectionHint = () => {
+        const value = Number(els.chainElectionId.value);
+        if (!els.chainElectionId.value) {
+          setFieldHint(els.chainElectionId, '');
+          return;
+        }
+        setFieldHint(els.chainElectionId, value > 0 ? '' : 'Election ID must be greater than 0.', value > 0 ? '' : 'error');
+      };
+      els.loginEmail.addEventListener('input', runEmailHint);
+      els.loginEmail.addEventListener('blur', runEmailHint);
+      els.loginPassword.addEventListener('input', runPasswordHint);
+      els.loginPassword.addEventListener('blur', runPasswordHint);
+      els.chainElectionId.addEventListener('input', runElectionHint);
+      els.chainElectionId.addEventListener('blur', runElectionHint);
+    }
+
+    function setupSidebarToggle() {
+      if (!els.sidebarToggle) return;
+      const sidebar = document.querySelector('.sidebar');
+      const sync = () => {
+        const isMobile = window.matchMedia('(max-width: 900px)').matches;
+        if (!isMobile) {
+          sidebar.classList.add('open');
+          els.sidebarToggle.setAttribute('aria-expanded', 'true');
+          return;
+        }
+        if (!sidebar.classList.contains('open')) {
+          els.sidebarToggle.setAttribute('aria-expanded', 'false');
+        }
+      };
+      if (window.matchMedia('(max-width: 900px)').matches) {
+        sidebar.classList.remove('open');
+      } else {
+        sidebar.classList.add('open');
+      }
+      els.sidebarToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+        els.sidebarToggle.setAttribute('aria-expanded', sidebar.classList.contains('open') ? 'true' : 'false');
+      });
+      window.addEventListener('resize', sync);
+      sync();
+    }
+
+    function updateSessionWarning() {
+      if (!state.user || !state.user.exp) {
+        els.sessionWarning.classList.add('hidden');
+        return;
+      }
+      const msLeft = (Number(state.user.exp) * 1000) - Date.now();
+      if (msLeft <= 0) {
+        els.sessionWarningText.textContent = 'Session expired. Re-login to continue.';
+        els.sessionWarning.classList.remove('hidden');
+        return;
+      }
+      const minutes = Math.ceil(msLeft / 60000);
+      if (minutes <= 10) {
+        els.sessionWarningText.textContent = `Session expires in ${minutes} minute${minutes === 1 ? '' : 's'}. Re-login recommended.`;
+        els.sessionWarning.classList.remove('hidden');
+      } else {
+        els.sessionWarning.classList.add('hidden');
+      }
+    }
+
+    function clearSessionState() {
+      state.token = '';
+      state.user = null;
+      state.email = '';
+      state.logs = [];
+      localStorage.removeItem(tokenKey);
+      localStorage.removeItem(emailKey);
+      setContextElection(null);
+    }
+
+    function headers(extra = {}) {
+      const result = { ...extra };
+      if (state.token) {
+        result.Authorization = `Bearer ${state.token}`;
+      }
+      return result;
+    }
+
+    async function api(path, options = {}) {
+      const response = await fetch(`${API_BASE}${path}`, {
+        ...options,
+        headers: headers(options.headers || {}),
+      });
+
+      let data = null;
+      try {
+        data = await response.json();
+      } catch {
+        data = null;
+      }
+
+      if (!response.ok) {
+        if (response.status === 401 && state.token) {
+          clearSessionState();
+          syncAuthUi();
+        }
+        throw new Error(data?.error || data?.message || `Request failed with ${response.status}`);
+      }
+      return data;
+    }
+
+    function setMessage(node, text, tone = 'neutral') {
+      node.textContent = text || '';
+      node.className = `inline-message ${tone}`;
+      showToast(text, tone);
+    }
+
+    function validateEmail(value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim());
+    }
+
+    function validatePassword(value) {
+      return String(value || '').trim().length >= 6;
+    }
+
+    function formatDate(value) {
+      return value ? new Date(value).toLocaleString() : '—';
+    }
+
+    function formatJson(value) {
+      if (!value) return 'null';
+      try {
+        return JSON.stringify(typeof value === 'string' ? JSON.parse(value) : value, null, 2);
+      } catch {
+        return String(value);
+      }
+    }
+
+    function pseudoHash(input) {
+      let hash = 0x811c9dc5;
+      const text = String(input || '');
+      for (let i = 0; i < text.length; i += 1) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 0x01000193);
+      }
+      const block = (hash >>> 0).toString(16).padStart(8, '0');
+      return `${block}${block}${block}${block}${block}${block}${block}${block}`.slice(0, 64);
+    }
+
+    function currentRole() {
+      return String(state.user?.role || '').toLowerCase();
+    }
+
+    function hasRequiredRole() {
+      return currentRole() === REQUIRED_ROLE;
+    }
+
+    function enforceRoleAccess() {
+      if (!state.user) {
+        roleHandled = false;
+        return true;
+      }
+      if (hasRequiredRole()) {
+        roleHandled = false;
+        return true;
+      }
+      if (!roleHandled) {
+        roleHandled = true;
+        const role = currentRole() || 'voter';
+        clearSessionState();
+        syncAuthUi();
+        setMessage(els.loginMessage, `Signed out: ${role.toUpperCase()} cannot access Auditor Dashboard. Please sign in as AUDITOR.`, 'error');
+      }
+      return false;
+    }
+
+    function syncAuthUi() {
+      state.user = state.token ? parseJwt(state.token) : null;
+      const isAuthenticated = Boolean(state.user);
+      document.body.classList.toggle('authenticated', isAuthenticated);
+      els.logoutButton.classList.toggle('hidden', !isAuthenticated);
+
+      if (isAuthenticated) {
+        const role = String(state.user.role || 'auditor').toUpperCase();
+        els.ctxRole.textContent = role;
+        els.sessionState.textContent = 'SESSION ACTIVE';
+        els.sessionState.className = 'terminal-badge active';
+        els.sessionUser.textContent = `${role} | ${state.email || 'email unavailable'}`;
+      } else {
+        els.ctxRole.textContent = 'AUDITOR';
+        els.sessionState.textContent = 'SIGNED OUT';
+        els.sessionState.className = 'terminal-badge';
+        els.sessionUser.textContent = 'No active JWT session.';
+      }
+      if (sessionWarningTimer) {
+        clearInterval(sessionWarningTimer);
+        sessionWarningTimer = null;
+      }
+      if (isAuthenticated) {
+        sessionWarningTimer = setInterval(updateSessionWarning, 60000);
+      }
+      updateSessionWarning();
+      flashStatus(els.sessionState);
+
+      if (isAuthenticated) {
+        enforceRoleAccess();
+      }
+    }
+
+    function showSection(sectionName) {
+      state.activeSection = sectionName;
+      document.querySelectorAll('.auditor-section').forEach((section) => {
+        section.classList.toggle('hidden', section.id !== `section-${sectionName}`);
+      });
+      els.nav.querySelectorAll('[data-section]').forEach((button) => {
+        button.classList.toggle('active', button.dataset.section === sectionName);
+        if (button.dataset.section === sectionName) {
+          button.setAttribute('aria-current', 'page');
+        } else {
+          button.removeAttribute('aria-current');
+        }
+      });
+    }
+
+    function filteredLogs() {
+      const filtered = state.logs.filter((row) => {
+        const haystack = `${row.username || ''} ${row.action_type || ''} ${row.table_name || ''} ${row.user_id || ''}`.toLowerCase();
+        const textMatch = !state.logsSearch || haystack.includes(state.logsSearch);
+        const actionMatch = state.logsAction === 'ALL' || String(row.action_type || '').toUpperCase() === state.logsAction;
+
+        const created = new Date(row.created_at);
+        const fromMatch = !state.logsDateFrom || created >= new Date(`${state.logsDateFrom}T00:00:00`);
+        const toMatch = !state.logsDateTo || created <= new Date(`${state.logsDateTo}T23:59:59`);
+        return textMatch && actionMatch && fromMatch && toMatch;
+      });
+      const direction = state.logsSortDir === 'asc' ? 1 : -1;
+      filtered.sort((a, b) => {
+        if (state.logsSortKey === 'id') {
+          return (Number(a.log_id) - Number(b.log_id)) * direction;
+        }
+        if (state.logsSortKey === 'status') {
+          return String(a.action_type || '').localeCompare(String(b.action_type || '')) * direction;
+        }
+        return (new Date(a.created_at).getTime() - new Date(b.created_at).getTime()) * direction;
+      });
+      return filtered;
+    }
+
+    function renderLogsPagination(totalRows) {
+      const totalPages = Math.max(1, Math.ceil(totalRows / state.logsPageSize));
+      if (state.logsPage > totalPages) {
+        state.logsPage = totalPages;
+      }
+
+      if (totalRows <= state.logsPageSize) {
+        els.logsPagination.classList.add('hidden');
+        els.logsPagination.innerHTML = '';
+        return;
+      }
+
+      const start = ((state.logsPage - 1) * state.logsPageSize) + 1;
+      const end = Math.min(totalRows, state.logsPage * state.logsPageSize);
+      els.logsPagination.classList.remove('hidden');
+      els.logsPagination.innerHTML = `
+        <span class="inline-message neutral">Showing ${start}-${end} of ${totalRows}</span>
+        <button class="btn btn-secondary btn-xs" type="button" data-page="prev" ${state.logsPage === 1 ? 'disabled' : ''}>Prev</button>
+        <span class="inline-message neutral">Page ${state.logsPage} / ${totalPages}</span>
+        <button class="btn btn-secondary btn-xs" type="button" data-page="next" ${state.logsPage === totalPages ? 'disabled' : ''}>Next</button>
+      `;
+
+      els.logsPagination.querySelectorAll('button[data-page]').forEach((button) => {
+        button.addEventListener('click', () => {
+          if (button.dataset.page === 'prev' && state.logsPage > 1) {
+            state.logsPage -= 1;
+          }
+          if (button.dataset.page === 'next' && state.logsPage < totalPages) {
+            state.logsPage += 1;
+          }
+          renderLogs();
+        });
+      });
+    }
+
+    function renderLogs() {
+      els.logsSkeleton.classList.add('hidden');
+      els.logsSortDir.textContent = state.logsSortDir.toUpperCase();
+      const rows = filteredLogs();
+      if (!rows.length) {
+        els.logsTimeline.innerHTML = '';
+        els.logsEmpty.classList.remove('hidden');
+        renderLogsPagination(0);
+        return;
+      }
+
+      els.logsEmpty.classList.add('hidden');
+      const startIndex = (state.logsPage - 1) * state.logsPageSize;
+      const pagedRows = rows.slice(startIndex, startIndex + state.logsPageSize);
+
+      els.logsTimeline.innerHTML = pagedRows.map((row) => {
+        const actor = row.username || `User #${row.user_id || '—'}`;
+        const action = `${String(row.action_type || '').toUpperCase()} • ${String(row.table_name || 'N/A').toUpperCase()}`;
+        const beforeData = formatJson(row.old_values);
+        const afterData = formatJson(row.new_values);
+
+        return `
+          <article class="timeline-row">
+            <div class="timeline-time mono">${formatDate(row.created_at)}</div>
+            <div class="timeline-axis"><span class="timeline-dot"></span></div>
+            <div class="timeline-card">
+              <div class="timeline-action">${action}</div>
+              <div class="timeline-actor">${actor} • record ${row.record_id || '—'} • ${row.user_role || 'unknown role'}</div>
+              <details class="audit-meta">
+                <summary>Before / After Metadata</summary>
+                <pre>before:\n${beforeData}\n\nafter:\n${afterData}</pre>
+              </details>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      renderLogsPagination(rows.length);
+    }
+
+    function setChainStats(totalVotes, verified, flagged) {
+      state.stats.totalVotes = Math.max(0, Number(totalVotes) || 0);
+      state.stats.verified = Math.max(0, Number(verified) || 0);
+      state.stats.flagged = Math.max(0, Number(flagged) || 0);
+
+      els.statTotalVotes.textContent = String(state.stats.totalVotes);
+      els.statVerified.textContent = String(state.stats.verified);
+      els.statFlagged.textContent = String(state.stats.flagged);
+
+      flashStatus(els.statTotalVotes);
+      flashStatus(els.statVerified);
+      flashStatus(els.statFlagged);
+    }
+
+    async function loadLogs() {
+      if (!enforceRoleAccess()) {
+        return;
+      }
+      setMessage(els.logsMessage, 'Loading audit logs...', 'neutral');
+      els.logsSkeleton.classList.remove('hidden');
+      els.logsTimeline.innerHTML = '';
+      els.logsEmpty.classList.add('hidden');
+      try {
+        state.logs = await api('/audit/logs');
+        state.logsPage = 1;
+        renderLogs();
+        setLastUpdated(els.logsUpdatedAt);
+        markLastSync();
+
+        const totalVotes = state.logs.filter((row) => row.table_name === 'VOTES' && row.action_type === 'INSERT').length;
+        if (!state.stats.totalVotes && !state.stats.verified && !state.stats.flagged) {
+          setChainStats(totalVotes, totalVotes, 0);
+        }
+
+        setMessage(els.logsMessage, state.logs.length ? 'Audit logs loaded.' : 'No audit logs found.', 'success');
+      } catch (error) {
+        els.logsSkeleton.classList.add('hidden');
+        els.logsTimeline.innerHTML = '';
+        els.logsEmpty.classList.remove('hidden');
+        setMessage(els.logsMessage, error.message, 'error');
+      }
+    }
+
+    async function runChainVerification(electionId) {
+      return api(`/audit/verify-chain/${electionId}`);
+    }
+
+    function renderChainResult(result) {
+      const valid = Boolean(result.valid);
+      const totalVotes = Number(result.total_votes || 0);
+
+      if (valid) {
+        els.chainResult.className = 'integrity-panel';
+        els.chainResult.innerHTML = `
+          <div class="integrity-title valid">INTEGRITY VERIFIED</div>
+          <div class="integrity-metric">
+            <div class="integrity-count mono">${totalVotes}</div>
+            <div class="integrity-label">TOTAL VOTES CHECKED</div>
+          </div>
+        `;
+        setChainStats(totalVotes, totalVotes, 0);
+      } else {
+        const failures = Array.isArray(result.broken_at) ? result.broken_at : [];
+        const uniqueFailVotes = [...new Set(failures.map((item) => Number(item.vote_id)))];
+        const flagged = uniqueFailVotes.length;
+        const verified = Math.max(0, totalVotes - flagged);
+        const firstFailure = failures[0] || { vote_id: 'N/A', reason: 'unknown' };
+        const firstHash = pseudoHash(`${firstFailure.vote_id}-${firstFailure.reason}`);
+
+        els.chainResult.className = 'integrity-panel tampered';
+        els.chainResult.innerHTML = `
+          <div class="integrity-title tampered">BREACH DETECTED</div>
+          <div class="integrity-metric">
+            <div class="integrity-count mono">${totalVotes}</div>
+            <div class="integrity-label">TOTAL VOTES CHECKED</div>
+          </div>
+          <pre class="integrity-hash mono">${firstHash}</pre>
+          <div class="inline-message error">Vote #${firstFailure.vote_id}: ${firstFailure.reason}</div>
+        `;
+        setChainStats(totalVotes, verified, flagged);
+      }
+
+      els.chainResult.classList.remove('hidden');
+      flashStatus(els.chainResult);
+    }
+
+    async function refreshAuditorData() {
+      await loadLogs();
+    }
+
+    async function login(email, password) {
+      const result = await api('/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+
+      state.token = result.token;
+      state.email = email;
+      localStorage.setItem(tokenKey, state.token);
+      localStorage.setItem(emailKey, state.email);
+
+      syncAuthUi();
+      if (!hasRequiredRole()) {
+        const role = currentRole() || 'voter';
+        clearSessionState();
+        syncAuthUi();
+        throw new Error(`Signed in as ${role.toUpperCase()}. Auditor Dashboard requires AUDITOR role.`);
+      }
+      await refreshAuditorData();
+      markLastSync();
+      return result;
+    }
+
+    async function logout() {
+      if (!state.token) return;
+
+      try {
+        await api('/auth/logout', { method: 'POST' });
+      } catch (error) {
+        setMessage(els.loginMessage, error.message, 'error');
+      } finally {
+        clearSessionState();
+        syncAuthUi();
+        els.logsTimeline.innerHTML = '';
+        els.chainResult.classList.add('hidden');
+        setChainStats(0, 0, 0);
+        els.ctxLastSync.textContent = '--';
+      }
+    }
+
+    els.loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!validateEmail(els.loginEmail.value)) {
+        setMessage(els.loginMessage, 'Enter a valid email address.', 'error');
+        els.loginEmail.focus();
+        return;
+      }
+      if (!validatePassword(els.loginPassword.value)) {
+        setMessage(els.loginMessage, 'Password must be at least 6 characters.', 'error');
+        els.loginPassword.focus();
+        return;
+      }
+
+      setMessage(els.loginMessage, 'Signing in...', 'neutral');
+      try {
+        await login(els.loginEmail.value.trim(), els.loginPassword.value);
+        setMessage(els.loginMessage, 'Login successful.', 'success');
+      } catch (error) {
+        setMessage(els.loginMessage, error.message, 'error');
+      }
+    });
+
+    els.logoutButton.addEventListener('click', logout);
+    els.reloginButton.addEventListener('click', async () => {
+      await logout();
+      els.loginEmail.focus();
+    });
+    els.refreshLogs.addEventListener('click', refreshAuditorData);
+
+    els.chainForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const electionId = Number(els.chainElectionId.value);
+      if (!electionId) {
+        setMessage(els.chainMessage, 'Enter a valid election ID.', 'error');
+        return;
+      }
+
+      setContextElection(electionId);
+      setMessage(els.chainMessage, 'Running chain verification...', 'neutral');
+      els.chainResult.classList.add('hidden');
+
+      try {
+        const result = await runChainVerification(electionId);
+        renderChainResult(result);
+        markLastSync();
+        setMessage(els.chainMessage, result.valid ? 'Chain verified successfully.' : 'Chain tampering detected.', result.valid ? 'success' : 'error');
+      } catch (error) {
+        setMessage(els.chainMessage, error.message, 'error');
+      }
+    });
+
+    els.logsSearch.addEventListener('input', () => {
+      state.logsSearch = els.logsSearch.value.trim().toLowerCase();
+      state.logsPage = 1;
+      renderLogs();
+    });
+
+    els.logsActionFilter.addEventListener('change', () => {
+      state.logsAction = els.logsActionFilter.value;
+      state.logsPage = 1;
+      renderLogs();
+    });
+
+    els.logsDateFrom.addEventListener('change', () => {
+      state.logsDateFrom = els.logsDateFrom.value;
+      state.logsPage = 1;
+      renderLogs();
+    });
+
+    els.logsDateTo.addEventListener('change', () => {
+      state.logsDateTo = els.logsDateTo.value;
+      state.logsPage = 1;
+      renderLogs();
+    });
+
+    els.logsPageSize.addEventListener('change', () => {
+      state.logsPageSize = Number(els.logsPageSize.value) || 10;
+      state.logsPage = 1;
+      renderLogs();
+    });
+
+    els.logsSortKey.addEventListener('change', () => {
+      state.logsSortKey = els.logsSortKey.value;
+      state.logsPage = 1;
+      renderLogs();
+    });
+
+    els.logsSortDir.addEventListener('click', () => {
+      state.logsSortDir = state.logsSortDir === 'asc' ? 'desc' : 'asc';
+      state.logsPage = 1;
+      renderLogs();
+    });
+
+    els.chainElectionId.addEventListener('input', () => {
+      setContextElection(Number(els.chainElectionId.value) || null);
+    });
+
+    els.nav.querySelectorAll('[data-section]').forEach((button) => {
+      button.addEventListener('click', () => showSection(button.dataset.section));
+    });
+
+    document.addEventListener('keydown', (event) => {
+      const tag = String(event.target?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+        return;
+      }
+      if (!event.altKey) return;
+      const key = event.key.toLowerCase();
+      if (key === 'r') {
+        event.preventDefault();
+        els.refreshLogs.click();
+      }
+      if (key === 'c') {
+        event.preventDefault();
+        if (!Number(els.chainElectionId.value)) {
+          els.chainElectionId.focus();
+        } else {
+          els.chainForm.requestSubmit();
+        }
+      }
+      if (key === 'l' && !els.logoutButton.classList.contains('hidden')) {
+        event.preventDefault();
+        els.logoutButton.click();
+      }
+    });
+
+    document.querySelectorAll('.inline-message').forEach((node) => {
+      node.setAttribute('aria-live', 'polite');
+    });
+
+    setupSidebarToggle();
+    setupInlineValidation();
+    syncAuthUi();
+    showSection('logs');
+    setContextElection(null);
+
+    if (state.token && state.user !== null && hasRequiredRole()) {
+      refreshAuditorData();
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,138 @@
+{
+  "generated_at": "2026-04-14T18:34:11.061Z",
+  "api_base": "http://127.0.0.1:5001",
+  "demo_credentials": {
+    "admin": {
+      "email": "admin@evoting.local",
+      "password": "admin123"
+    },
+    "auditor": {
+      "email": "auditor.college@evoting.local",
+      "password": "Auditor@123",
+      "role": "auditor"
+    },
+    "voters": [
+      {
+        "email": "nisha.demo@college.local",
+        "password": "Voter@123",
+        "identity": "COLL-NID-1001",
+        "role": "voter"
+      },
+      {
+        "email": "rahul.demo@college.local",
+        "password": "Voter@123",
+        "identity": "COLL-NID-1002",
+        "role": "voter"
+      },
+      {
+        "email": "ananya.demo@college.local",
+        "password": "Voter@123",
+        "identity": "COLL-NID-1003",
+        "role": "voter"
+      },
+      {
+        "email": "arjun.demo@college.local",
+        "password": "Voter@123",
+        "identity": "COLL-NID-1004",
+        "role": "voter"
+      },
+      {
+        "email": "meera.demo@college.local",
+        "password": "Voter@123",
+        "identity": "COLL-NID-1005",
+        "role": "voter"
+      }
+    ]
+  },
+  "live_election": {
+    "election_id": 8,
+    "title": "College Student Council Election 2026 (Live Demo)",
+    "status": "ACTIVE",
+    "candidate_ids": [
+      19,
+      20,
+      21
+    ],
+    "approved_voters": [
+      "nisha.demo@college.local",
+      "rahul.demo@college.local",
+      "ananya.demo@college.local"
+    ],
+    "pending_voter": "arjun.demo@college.local",
+    "sample_vote_tokens": [
+      "30bbfa84913d8784efaf945e974c743b913c91addcd6f9456d0932aef75a8247",
+      "80755ca884e2e5ec92102f5846cee3870c16f4d96e4400c55bd1684ab1fca1e4"
+    ],
+    "chain_verification": {
+      "valid": true,
+      "total_votes": 2,
+      "message": "Vote chain integrity verified successfully"
+    }
+  },
+  "ended_election": {
+    "election_id": 9,
+    "title": "College Library Committee Election 2026 (Results Demo)",
+    "status": "ENDED",
+    "candidate_ids": [
+      22,
+      23,
+      24
+    ],
+    "total_votes": 5,
+    "computed_results": [
+      {
+        "candidate_id": 22,
+        "full_name": "Kavya Menon",
+        "party_affiliation": "Academic Reform Front",
+        "vote_count": 3,
+        "percentage": 60
+      },
+      {
+        "candidate_id": 23,
+        "full_name": "Ishaan Verma",
+        "party_affiliation": "Student Service Alliance",
+        "vote_count": 1,
+        "percentage": 20
+      },
+      {
+        "candidate_id": 24,
+        "full_name": "Pooja Singh",
+        "party_affiliation": "Independent",
+        "vote_count": 1,
+        "percentage": 20
+      }
+    ],
+    "vote_tokens": [
+      {
+        "email": "nisha.demo@college.local",
+        "vote_token": "19922a678a3804096054b72da118b9b1fcbdef95698876d9da96ec2375f3f2ac",
+        "candidate_id": 22
+      },
+      {
+        "email": "rahul.demo@college.local",
+        "vote_token": "aeb71f2114feac61d5897518da037a76f93a79bb624d21170fe45b128198f7a4",
+        "candidate_id": 22
+      },
+      {
+        "email": "ananya.demo@college.local",
+        "vote_token": "2e2935e2af51337ad078d8eb73833a260a34d44749857396010ed98bb2e5a2f8",
+        "candidate_id": 23
+      },
+      {
+        "email": "arjun.demo@college.local",
+        "vote_token": "543d247eb5266611d4be58e4b4974d5999c50f5892e630e87c790c9aad075c73",
+        "candidate_id": 24
+      },
+      {
+        "email": "meera.demo@college.local",
+        "vote_token": "63620843ea7e59478f7d1096ae7bb3d9ff5f116645502375e4325a31078a6cf8",
+        "candidate_id": 22
+      }
+    ],
+    "chain_verification": {
+      "valid": true,
+      "total_votes": 5,
+      "message": "Vote chain integrity verified successfully"
+    }
+  }
+}
